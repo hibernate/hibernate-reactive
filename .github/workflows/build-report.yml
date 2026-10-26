@@ -1,8 +1,11 @@
-name: Hibernate Reactive CI reporting
+# Publishes Develocity build scans, Sonar analysis, and docs previews
+# after CI or Nightly workflow runs complete.
+
+name: CI Reporting
 
 on:
   workflow_run:
-    workflows: [ "Hibernate Reactive CI" ]
+    workflows: [ "CI", "Nightly" ]
     types: [ completed ]
 
 permissions: { }
