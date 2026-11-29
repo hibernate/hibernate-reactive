@@ -271,6 +271,50 @@ public class TenantIdTest extends BaseReactiveTest {
 	}
 
 	@Test
+	public void testStatelessOperations(VertxTestContext context) {
+		final Client client = new Client( "Gavin" );
+		currentTenant = MINE;
+		test( context, getSessionFactory()
+				.withStatelessTransaction( s -> s.insert( client ) )
+				.thenAccept( v -> {
+					assertThat( client.tenantId ).isEqualTo( MINE );
+					client.name = "Steve";
+				} )
+				.thenCompose( v -> getSessionFactory().withStatelessTransaction( s -> s.update( client ) ) )
+				.thenCompose( v -> getSessionFactory().withStatelessSession( s -> s.get( Client.class, client.id ) ) )
+				.thenAccept( found -> assertThat( found ).isEqualTo( client ) )
+				// The entity belongs to another tenant
+				.thenAccept( v -> {
+					currentTenant = YOURS;
+					client.name = "Jan";
+				} )
+				.thenCompose( v -> assertThrown( PropertyValueException.class, getSessionFactory()
+						.withStatelessTransaction( s -> s.update( client ) ) ) )
+				.thenCompose( v -> assertThrown( PropertyValueException.class, getSessionFactory()
+						.withStatelessTransaction( s -> s.delete( client ) ) ) )
+				.thenAccept( v -> currentTenant = MINE )
+				.thenCompose( v -> getSessionFactory().withStatelessSession( s -> s.get( Client.class, client.id ) ) )
+				.thenAccept( found -> assertThat( found.name ).isEqualTo( "Steve" ) )
+				.thenCompose( v -> getSessionFactory().withStatelessTransaction( s -> s.delete( client ) ) )
+				.thenCompose( v -> getSessionFactory().withStatelessSession( s -> s
+						.createSelectionQuery( "from Client", Client.class )
+						.getResultList() ) )
+				.thenAccept( found -> assertThat( found ).isEmpty() )
+		);
+	}
+
+	@Test
+	public void testStatelessInsertWithOtherTenant(VertxTestContext context) {
+		final Client client = new Client( "Gavin" );
+		client.tenantId = YOURS;
+		currentTenant = MINE;
+		test( context, assertThrown(
+				PropertyValueException.class,
+				getSessionFactory().withStatelessTransaction( s -> s.insert( client ) )
+		) );
+	}
+
+	@Test
 	public void testChangeTenantId(VertxTestContext context) {
 		// Hibernate ORM shares the connection between the two sessions, but the result is the same
 		currentTenant = MINE;
