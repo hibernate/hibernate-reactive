@@ -40,6 +40,11 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # See gradle/init.gradle
+  MIRROR_MAVEN_CENTRAL_URL: "https://maven-central.storage-download.googleapis.com/maven2/"
+  MIRROR_MAVEN_CENTRAL_FALLBACK: "true"
+
 jobs:
   run_examples:
     name: Run examples in '${{ matrix.example }}' on ${{ matrix.db }}
@@ -89,6 +94,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.branch }}
+      - name: Use a mirror of Maven Central
+        # Maven Central replies with 429 (Too Many Requests) to the runners of GitHub Actions.
+        # Older branches don't have the init script: they keep using Maven Central.
+        run: |
+          if [ -f gradle/init.gradle ]; then
+            mkdir -p ~/.gradle/init.d
+            cp gradle/init.gradle ~/.gradle/init.d/mirror.gradle
+          fi
       - name: Get year/month for cache key
         id: get-date
         run: |
@@ -168,6 +181,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.branch }}
+      - name: Use a mirror of Maven Central
+        # Maven Central replies with 429 (Too Many Requests) to the runners of GitHub Actions.
+        # Older branches don't have the init script: they keep using Maven Central.
+        run: |
+          if [ -f gradle/init.gradle ]; then
+            mkdir -p ~/.gradle/init.d
+            cp gradle/init.gradle ~/.gradle/init.d/mirror.gradle
+          fi
       - name: Get year/month for cache key
         id: get-date
         run: |
@@ -278,6 +299,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.branch }}
+      - name: Use a mirror of Maven Central
+        # Maven Central replies with 429 (Too Many Requests) to the runners of GitHub Actions.
+        # Older branches don't have the init script: they keep using Maven Central.
+        run: |
+          if [ -f gradle/init.gradle ]; then
+            mkdir -p ~/.gradle/init.d
+            cp gradle/init.gradle ~/.gradle/init.d/mirror.gradle
+          fi
       - name: Get year/month for cache key
         id: get-date
         run: |
@@ -432,6 +461,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.branch }}
+      - name: Use a mirror of Maven Central
+        # Maven Central replies with 429 (Too Many Requests) to the runners of GitHub Actions.
+        # Older branches don't have the init script: they keep using Maven Central.
+        run: |
+          if [ -f gradle/init.gradle ]; then
+            mkdir -p ~/.gradle/init.d
+            cp gradle/init.gradle ~/.gradle/init.d/mirror.gradle
+          fi
       - name: Sanitize the branch name
         shell: bash
         id: current-branch-suffix
