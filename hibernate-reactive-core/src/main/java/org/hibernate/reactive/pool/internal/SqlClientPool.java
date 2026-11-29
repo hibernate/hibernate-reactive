@@ -81,16 +81,16 @@ public abstract class SqlClientPool implements ReactiveConnectionPool {
 	/**
 	 * Get a {@link Pool} for the specified tenant.
 	 * <p>
-	 * This is an unimplemented operation which must be overridden by
-	 * subclasses which support multitenancy.
+	 * By default, all the tenants share the {@linkplain #getPool() same pool},
+	 * like with discriminator-based multitenancy. Subclasses override it
+	 * when the database or the database schema depends on the tenant.
 	 *
 	 * @param tenantId the id of the tenant
 	 *
-	 * @throws UnsupportedOperationException if multitenancy is not supported
 	 * @see ReactiveConnectionPool#getConnection(String)
 	 */
 	protected Pool getTenantPool(String tenantId) {
-		throw new UnsupportedOperationException( "multitenancy not supported by built-in SqlClientPool" );
+		return getPool();
 	}
 
 	@Override
