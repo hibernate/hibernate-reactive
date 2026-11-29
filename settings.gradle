@@ -8,6 +8,11 @@
  */
 
 pluginManagement {
+    // Maven Central first, so that the dependencies of the plugins come from its mirror on CI (see gradle/init.gradle)
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
     includeBuild 'local-build-plugins'
 }
 
