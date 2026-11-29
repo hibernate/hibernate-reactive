@@ -25,7 +25,6 @@ import org.hibernate.collection.spi.PersistentCollection;
 import org.hibernate.dialect.Dialect;
 import org.hibernate.engine.creation.internal.options.StatelessOptions;
 import org.hibernate.engine.spi.CollectionEntry;
-import org.hibernate.engine.spi.LoadQueryInfluencers;
 import org.hibernate.engine.spi.PersistenceContext;
 import org.hibernate.engine.spi.SessionImplementor;
 import org.hibernate.engine.spi.SharedSessionContractImplementor;
@@ -190,7 +189,6 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 		}
 	};
 
-	private final LoadQueryInfluencers influencers;
 	private final ReactiveConnection reactiveConnection;
 	private final ReactiveStatelessSessionImpl batchingHelperSession;
 	private final PersistenceContext persistenceContext;
@@ -203,7 +201,6 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 		reactiveConnection = connection;
 		persistenceContext = new ReactivePersistenceContextAdapter( super.getPersistenceContext() );
 		batchingHelperSession = new ReactiveStatelessSessionImpl( factory, options, reactiveConnection, persistenceContext );
-		influencers = new LoadQueryInfluencers( factory );
 	}
 
 	/**
@@ -224,7 +221,6 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 		// objects to process, therefore, there is no write-behind behavior.
 		reactiveConnection = new BatchingConnection( connection, 0 );
 		batchingHelperSession = this;
-		influencers = new LoadQueryInfluencers( factory );
 	}
 
 	private LockMode getNullSafeLockMode(LockMode lockMode) {
@@ -309,11 +305,6 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 	@Override
 	public <T> CompletionStage<T> reactiveGet(Class<T> entityClass, Object id, LockMode lockMode, EntityGraph<T> fetchGraph) {
 		return reactiveGet( entityClass.getName(), id, lockMode, fetchGraph );
-	}
-
-	@Override
-	public LoadQueryInfluencers getLoadQueryInfluencers() {
-		return influencers;
 	}
 
 	@Override
