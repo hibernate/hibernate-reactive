@@ -24,6 +24,7 @@ import org.hibernate.cache.spi.access.EntityDataAccess;
 import org.hibernate.collection.spi.PersistentCollection;
 import org.hibernate.dialect.Dialect;
 import org.hibernate.engine.creation.internal.options.StatelessOptions;
+import org.hibernate.engine.internal.TenantIdHelper;
 import org.hibernate.engine.spi.CollectionEntry;
 import org.hibernate.engine.spi.PersistenceContext;
 import org.hibernate.engine.spi.SessionImplementor;
@@ -510,6 +511,7 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 		checkOpen();
 		final ReactiveEntityPersister persister = getEntityPersister( null, entity );
 		final Object id = persister.getIdentifier( entity, this );
+		TenantIdHelper.validateAssignedTenantId( entity, id, persister, this );
 		final Object version = persister.getVersion( entity );
 		if ( firePreDelete( entity, id, persister ) ) {
 			return voidFuture();
@@ -591,6 +593,7 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 	private CompletionStage<Void> executeReactiveUpdate(Object entity) {
 		final ReactiveEntityPersister persister = getEntityPersister( null, entity );
 		final Object id = persister.getIdentifier( entity, this );
+		TenantIdHelper.validateAssignedTenantId( entity, id, persister, this );
 		final Object[] state = persister.getValues( entity );
 		final Object oldVersion = persister.isVersioned() ? persister.getVersion( entity ) : null;
 		if ( persister.isVersioned() ) {
