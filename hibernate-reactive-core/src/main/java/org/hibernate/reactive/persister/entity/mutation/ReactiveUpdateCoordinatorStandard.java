@@ -15,6 +15,7 @@ import org.hibernate.engine.jdbc.mutation.spi.MutationExecutorService;
 import org.hibernate.engine.internal.FilteredAssociationMutation;
 import org.hibernate.engine.spi.EntityEntry;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
+import org.hibernate.engine.internal.TenantIdHelper;
 import org.hibernate.engine.spi.SharedSessionContractImplementor;
 import org.hibernate.generator.BeforeExecutionGenerator;
 import org.hibernate.generator.Generator;
@@ -81,6 +82,7 @@ public class ReactiveUpdateCoordinatorStandard extends UpdateCoordinatorStandard
 			int[] incomingDirtyAttributeIndexes,
 			boolean hasDirtyCollection,
 			SharedSessionContractImplementor session) {
+		TenantIdHelper.validateIdentifierTenant( id, entityPersister(), session );
 		final EntityVersionMapping versionMapping = entityPersister().getVersionMapping();
 		if ( versionMapping != null ) {
 			final Supplier<GeneratedValues> generatedValuesAccess = handlePotentialImplicitForcedVersionIncrement(
@@ -262,6 +264,7 @@ public class ReactiveUpdateCoordinatorStandard extends UpdateCoordinatorStandard
 		);
 
 		bindPartitionColumnValueBindings( loadedState, session, mutationExecutor.getJdbcValueBindings() );
+		bindTenantRestriction( session, mutationExecutor.getJdbcValueBindings(), getVersionUpdateGroup() );
 
 		// restrict the key
 		mutatingTableDetails.getKeyMapping().breakDownKeyJdbcValues(
@@ -348,6 +351,7 @@ public class ReactiveUpdateCoordinatorStandard extends UpdateCoordinatorStandard
 				session
 		);
 		bindPartitionColumnValueBindings( oldValues, session, mutationExecutor.getJdbcValueBindings() );
+		bindTenantRestriction( session, mutationExecutor.getJdbcValueBindings(), dynamicUpdateGroup );
 
 		mutationExecutor.executeReactive(
 						entity,
@@ -408,6 +412,7 @@ public class ReactiveUpdateCoordinatorStandard extends UpdateCoordinatorStandard
 				session
 		);
 		bindPartitionColumnValueBindings( oldValues, session, mutationExecutor.getJdbcValueBindings() );
+		bindTenantRestriction( session, mutationExecutor.getJdbcValueBindings(), staticUpdateGroup );
 
 		mutationExecutor.executeReactive(
 						entity,

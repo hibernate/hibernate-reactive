@@ -145,6 +145,7 @@ public class ReactiveDeleteCoordinatorStandard extends DeleteCoordinatorStandard
 		}
 		final JdbcValueBindings jdbcValueBindings = mutationExecutor.getJdbcValueBindings();
 		bindPartitionColumnValueBindings( loadedState, session, jdbcValueBindings );
+		bindTenantRestriction( session, jdbcValueBindings, operationGroupToUse );
 		applyId( id, rowId, mutationExecutor, getStaticMutationOperationGroup(), session );
 		mutationExecutor.executeReactive(
 						entity,
