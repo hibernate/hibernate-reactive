@@ -7,9 +7,7 @@
 
 pipeline {
 	agent none
-	triggers {
-		cron '@midnight'
-	}
+	// No nightly trigger: 5.0 has reached its end of life. The job can still be started by hand.
 	tools {
 		jdk 'OpenJDK 17 Latest'
 	}
