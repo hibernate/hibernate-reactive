@@ -45,3 +45,6 @@ bin
 *.swo
 
 .scannerwork
+
+# JBang wrapper cache
+.jbang/
