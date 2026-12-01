@@ -146,6 +146,13 @@ Example for PostgreSQL:
   - Generate java test from template: `jbang init --template=pg-reproducer pgTest.java`
   - Run the test: `jbang pgTest.java` 
 
+If you have cloned the repository, you don't need to install JBang: the JBang wrapper in the root
+directory downloads it the first time you use it. For example:
+```
+./jbang tooling/jbang/ReactiveTest.java
+```
+Set `JBANG_DOWNLOAD_VERSION` to choose the version of JBang it downloads, the latest one by default.
+
 ## Gradle build
 
 The project is built with Gradle, but you do _not_ need to have Gradle
