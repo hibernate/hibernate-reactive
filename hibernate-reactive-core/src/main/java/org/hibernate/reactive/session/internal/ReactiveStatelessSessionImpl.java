@@ -195,6 +195,7 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 	private final PersistenceContext persistenceContext;
 	private final boolean connectionProvided;
 	private boolean markedForRollbackOnly;
+	private CompletionStage<Void> previousOperation = voidFuture();
 
 	public ReactiveStatelessSessionImpl(SessionFactoryImpl factory, StatelessOptions options, ReactiveConnection connection) {
 		super( factory, options );
@@ -246,6 +247,43 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 		// FIXME: We should check the threads like we do in ReactiveSessionImpl
 	}
 
+	/**
+	 * Run an operation after the ones already started on this session.
+	 * <p>
+	 * A session runs one operation at a time, but an application can start the next one before
+	 * the previous one has finished, for example by calling {@code persist()} in a loop without
+	 * chaining the returned {@link CompletionStage}, or by combining several {@code Uni}s.
+	 * Each operation starts when the previous one has finished, in the order of the calls.
+	 * There are no locks: a session is used from a single thread, this only handles the calls
+	 * that don't wait for the previous asynchronous operation.
+	 * <p>
+	 * Like in Hibernate ORM, a failed operation doesn't prevent the following ones from running:
+	 * the failure is reported to the caller of that operation only, and the exception converter
+	 * marks the transaction for rollback when needed. For example, an application can recover
+	 * from a failure and keep using the session:
+	 * <pre>
+	 * session.persist( detachedBook )                      // fails
+	 *        .handle( (v, e) -> null )                      // the application recovers
+	 *        .thenCompose( v -> session.persist( newBook ) ); // must still run
+	 * </pre>
+	 * That's why the following operation waits for {@code result.handle( (v, e) -> null )}
+	 * and not for {@code result.thenApply( ... )}: the latter fails when the operation fails,
+	 * and {@code thenCompose()} would skip every following operation.
+	 * <p>
+	 * An operation that is already running must not enqueue the operations it calls,
+	 * see {@link ReactiveSessionInternals}: they would wait for it to finish.
+	 */
+	public <T> CompletionStage<T> enqueue(Supplier<CompletionStage<T>> operation) {
+		// Throw directly instead of failing the returned stage
+		// (this also checks that we are on the right thread)
+		checkOpen();
+		final CompletionStage<T> result = previousOperation
+				.thenCompose( ignored -> operation.get() );
+		// The next operation starts when this one is over, whatever its outcome
+		previousOperation = result.handle( (v, e) -> null );
+		return result;
+	}
+
 	@Override
 	public Dialect getDialect() {
 		return getJdbcServices().getDialect();
@@ -273,43 +311,48 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 
 	@Override
 	public <T> CompletionStage<T> reactiveGet(Class<T> entityClass, Object id) {
-		return reactiveGet( entityClass.getName(), id, LockMode.NONE, null );
+		return enqueue( () -> doReactiveGet( entityClass.getName(), id, LockMode.NONE, null ) );
 	}
 
 	@Override
 	public <T> CompletionStage<List<T>> reactiveGet(Class<T> entityClass, Object... ids) {
-		checkOpen();
-		for (Object id : ids) {
-			if ( id == null ) {
-				return failedFuture( new IllegalArgumentException( "Null id" ) );
+		return enqueue( () -> {
+			for ( Object id : ids ) {
+				if ( id == null ) {
+					return failedFuture( new IllegalArgumentException( "Null id" ) );
+				}
 			}
-		}
 
-		Object[] sids = new Object[ids.length];
-		System.arraycopy( ids, 0, sids, 0, ids.length );
+			Object[] sids = new Object[ids.length];
+			System.arraycopy( ids, 0, sids, 0, ids.length );
 
-		return getEntityPersister( entityClass.getName() )
-				.reactiveMultiLoad( sids, this, STATELESS_MULTI_ID_LOAD_OPTIONS )
-				.whenComplete( (list, e) -> {
-					if ( getPersistenceContext().isLoadFinished() ) {
-						getPersistenceContext().clear();
-					}
-				} )
-				.thenApply( list -> (List<T>) list );
+			return getEntityPersister( entityClass.getName() )
+					.reactiveMultiLoad( sids, this, STATELESS_MULTI_ID_LOAD_OPTIONS )
+					.whenComplete( (list, e) -> {
+						if ( getPersistenceContext().isLoadFinished() ) {
+							getPersistenceContext().clear();
+						}
+					} )
+					.thenApply( list -> (List<T>) list );
+		} );
 	}
 
 	@Override
 	public <T> CompletionStage<T> reactiveGet(String entityName, Object id) {
-		return reactiveGet( entityName, id, LockMode.NONE, null );
+		return enqueue( () -> doReactiveGet( entityName, id, LockMode.NONE, null ) );
 	}
 
 	@Override
 	public <T> CompletionStage<T> reactiveGet(Class<T> entityClass, Object id, LockMode lockMode, EntityGraph<T> fetchGraph) {
-		return reactiveGet( entityClass.getName(), id, lockMode, fetchGraph );
+		return enqueue( () -> doReactiveGet( entityClass.getName(), id, lockMode, fetchGraph ) );
 	}
 
 	@Override
 	public <T> CompletionStage<T> reactiveGet(String entityName, Object id, LockMode lockMode, EntityGraph<T> fetchGraph) {
+		return enqueue( () -> doReactiveGet( entityName, id, lockMode, fetchGraph ) );
+	}
+
+	private <T> CompletionStage<T> doReactiveGet(String entityName, Object id, LockMode lockMode, EntityGraph<T> fetchGraph) {
 		checkOpen();
 
 		// differs from core, because core doesn't let us pass an EntityGraph
@@ -350,18 +393,19 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 
 	@Override
 	public CompletionStage<Void> reactiveInsert(Object entity) {
-		checkOpen();
-		final ReactiveEntityPersister persister = getEntityPersister( null, entity );
-		final Object[] state = persister.getValues( entity );
-		return reactiveInsert( entity, state, persister )
-				.thenCompose( id -> recreateCollections( entity, id, persister ) )
-				.thenAccept( id -> {
-					firePostInsert( entity, id, state, persister );
-					final StatisticsImplementor statistics = getFactory().getStatistics();
-					if ( statistics.isStatisticsEnabled() ) {
-						statistics.insertEntity( persister.getEntityName() );
-					}
-				} );
+		return enqueue( () -> {
+			final ReactiveEntityPersister persister = getEntityPersister( null, entity );
+			final Object[] state = persister.getValues( entity );
+			return reactiveInsert( entity, state, persister )
+					.thenCompose( id -> recreateCollections( entity, id, persister ) )
+					.thenAccept( id -> {
+						firePostInsert( entity, id, state, persister );
+						final StatisticsImplementor statistics = getFactory().getStatistics();
+						if ( statistics.isStatisticsEnabled() ) {
+							statistics.insertEntity( persister.getEntityName() );
+						}
+					} );
+		} );
 	}
 
 	private static class Loop {
@@ -508,36 +552,37 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 
 	@Override
 	public CompletionStage<Void> reactiveDelete(Object entity) {
-		checkOpen();
-		final ReactiveEntityPersister persister = getEntityPersister( null, entity );
-		final Object id = persister.getIdentifier( entity, this );
-		TenantIdHelper.validateAssignedTenantId( entity, id, persister, this );
-		final Object version = persister.getVersion( entity );
-		if ( firePreDelete( entity, id, persister ) ) {
-			return voidFuture();
-		}
+		return enqueue( () -> {
+			final ReactiveEntityPersister persister = getEntityPersister( null, entity );
+			final Object id = persister.getIdentifier( entity, this );
+			TenantIdHelper.validateAssignedTenantId( entity, id, persister, this );
+			final Object version = persister.getVersion( entity );
+			if ( firePreDelete( entity, id, persister ) ) {
+				return voidFuture();
+			}
 
-		getInterceptor().onDelete( entity, id, persister.getPropertyNames(), persister.getPropertyTypes() );
-		return removeCollections( entity, id, persister )
-				.thenCompose( v -> {
-					final Object ck = lockCacheItem( id, version, persister );
-					final EventMonitor eventMonitor = getEventMonitor();
-					final DiagnosticEvent event = eventMonitor.beginEntityDeleteEvent();
-					// try-block
-					return supplyStage( () -> persister.deleteReactive( id, version, entity, this ) )
-							// finally-block
-							.whenComplete( (unused, throwable) -> eventMonitor
-									.completeEntityDeleteEvent( event, id, persister.getEntityName(), throwable != null, this )
-							)
-							.thenAccept( unused -> removeCacheItem( ck, persister ) );
-				} )
-				.thenAccept( v -> {
-					firePostDelete( entity, id, persister );
-					final StatisticsImplementor statistics = getFactory().getStatistics();
-					if ( statistics.isStatisticsEnabled() ) {
-						statistics.deleteEntity( persister.getEntityName() );
-					}
-				} );
+			getInterceptor().onDelete( entity, id, persister.getPropertyNames(), persister.getPropertyTypes() );
+			return removeCollections( entity, id, persister )
+					.thenCompose( v -> {
+						final Object ck = lockCacheItem( id, version, persister );
+						final EventMonitor eventMonitor = getEventMonitor();
+						final DiagnosticEvent event = eventMonitor.beginEntityDeleteEvent();
+						// try-block
+						return supplyStage( () -> persister.deleteReactive( id, version, entity, this ) )
+								// finally-block
+								.whenComplete( (unused, throwable) -> eventMonitor
+										.completeEntityDeleteEvent( event, id, persister.getEntityName(), throwable != null, this )
+								)
+								.thenAccept( unused -> removeCacheItem( ck, persister ) );
+					} )
+					.thenAccept( v -> {
+						firePostDelete( entity, id, persister );
+						final StatisticsImplementor statistics = getFactory().getStatistics();
+						if ( statistics.isStatisticsEnabled() ) {
+							statistics.deleteEntity( persister.getEntityName() );
+						}
+					} );
+		} );
 	}
 
 	private CompletionStage<Void> removeCollections(Object entity, Object id, EntityPersister persister) {
@@ -574,15 +619,16 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 
 	@Override
 	public CompletionStage<Void> reactiveUpdate(Object entity) {
-		checkOpen();
-		if ( entity instanceof HibernateProxy proxy ) {
-			final LazyInitializer hibernateLazyInitializer = proxy.getHibernateLazyInitializer();
-			return hibernateLazyInitializer.isUninitialized()
-					? failedFuture( LOG.uninitializedProxyUpdate( entity.getClass() ) )
-					: executeReactiveUpdate( hibernateLazyInitializer.getImplementation() );
-		}
+		return enqueue( () -> {
+			if ( entity instanceof HibernateProxy proxy ) {
+				final LazyInitializer hibernateLazyInitializer = proxy.getHibernateLazyInitializer();
+				return hibernateLazyInitializer.isUninitialized()
+						? failedFuture( LOG.uninitializedProxyUpdate( entity.getClass() ) )
+						: executeReactiveUpdate( hibernateLazyInitializer.getImplementation() );
+			}
 
-		return executeReactiveUpdate( entity );
+			return executeReactiveUpdate( entity );
+		} );
 	}
 
 	/**
@@ -664,15 +710,15 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 
 	@Override
 	public CompletionStage<Void> reactiveRefresh(Object entity) {
-		return reactiveRefresh( bestGuessEntityName( entity ), entity, LockMode.NONE );
+		return enqueue( () -> doReactiveRefresh( bestGuessEntityName( entity ), entity, LockMode.NONE ) );
 	}
 
 	@Override
 	public CompletionStage<Void> reactiveRefresh(Object entity, LockMode lockMode) {
-		return reactiveRefresh( bestGuessEntityName( entity ), entity, lockMode );
+		return enqueue( () -> doReactiveRefresh( bestGuessEntityName( entity ), entity, lockMode ) );
 	}
 
-	private CompletionStage<Void> reactiveRefresh(String entityName, Object entity, LockMode lockMode) {
+	private CompletionStage<Void> doReactiveRefresh(String entityName, Object entity, LockMode lockMode) {
 		checkOpen();
 		final ReactiveEntityPersister persister = getEntityPersister( entityName, entity );
 		final Object id = persister.getIdentifier( entity, this );
@@ -712,105 +758,117 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 	 */
 	@Override
 	public CompletionStage<Void> reactiveUpsert(Object entity) {
-		checkOpen();
-		final ReactiveEntityPersister persister = getEntityPersister( null, entity );
-		final Object id = idToUpsert( entity, persister );
-		final Object[] state = persister.getValues( entity );
-		if ( firePreUpsert( entity, id, state, persister ) ) {
-			return voidFuture();
-		}
-		getInterceptor().onUpsert( entity, id, state, persister.getPropertyNames(), persister.getPropertyTypes() );
-		final Object oldVersion = versionToUpsert( entity, persister, state );
-		final Object ck = lockCacheItem( id, oldVersion, persister );
-		final EventMonitor eventMonitor = getEventMonitor();
-		final DiagnosticEvent event = eventMonitor.beginEntityUpsertEvent();
-		return supplyStage( () -> persister
-				.mergeReactive( id, state, null, false, null, oldVersion, entity, null, this ) )
-				.whenComplete( (v, throwable) -> eventMonitor
-						.completeEntityUpsertEvent( event, id, persister.getEntityName(), throwable != null, this )
-				)
-				.thenAccept( v -> {
-					removeCacheItem( ck, persister );
-					final StatisticsImplementor statistics = getFactory().getStatistics();
-					if ( statistics.isStatisticsEnabled() ) {
-						statistics.upsertEntity( persister.getEntityName() );
-					}
-				} )
-				.thenCompose( v -> removeAndRecreateCollections( entity, id, persister ) )
-				.thenAccept( v -> firePostUpsert( entity, id, state, persister ) );
+		return enqueue( () -> {
+			final ReactiveEntityPersister persister = getEntityPersister( null, entity );
+			final Object id = idToUpsert( entity, persister );
+			final Object[] state = persister.getValues( entity );
+			if ( firePreUpsert( entity, id, state, persister ) ) {
+				return voidFuture();
+			}
+			getInterceptor().onUpsert( entity, id, state, persister.getPropertyNames(), persister.getPropertyTypes() );
+			final Object oldVersion = versionToUpsert( entity, persister, state );
+			final Object ck = lockCacheItem( id, oldVersion, persister );
+			final EventMonitor eventMonitor = getEventMonitor();
+			final DiagnosticEvent event = eventMonitor.beginEntityUpsertEvent();
+			return supplyStage( () -> persister
+					.mergeReactive( id, state, null, false, null, oldVersion, entity, null, this ) )
+					.whenComplete( (v, throwable) -> eventMonitor
+							.completeEntityUpsertEvent( event, id, persister.getEntityName(), throwable != null, this )
+					)
+					.thenAccept( v -> {
+						removeCacheItem( ck, persister );
+						final StatisticsImplementor statistics = getFactory().getStatistics();
+						if ( statistics.isStatisticsEnabled() ) {
+							statistics.upsertEntity( persister.getEntityName() );
+						}
+					} )
+					.thenCompose( v -> removeAndRecreateCollections( entity, id, persister ) )
+					.thenAccept( v -> firePostUpsert( entity, id, state, persister ) );
+		} );
 	}
 
 	@Override
 	public CompletionStage<Void> reactiveUpsertAll(int batchSize, Object... entities) {
-		final Integer jdbcBatchSize = batchingHelperSession.getJdbcBatchSize();
-		batchingHelperSession.setJdbcBatchSize( batchSize );
-		final ReactiveConnection connection = batchingConnection( batchSize );
-		return loop( entities, batchingHelperSession::reactiveUpsert )
-				.thenCompose( v -> connection.executeBatch() )
-				.whenComplete( (v, throwable) -> batchingHelperSession.setJdbcBatchSize( jdbcBatchSize ) );
+		return enqueue( () -> {
+			final Integer jdbcBatchSize = batchingHelperSession.getJdbcBatchSize();
+			batchingHelperSession.setJdbcBatchSize( batchSize );
+			final ReactiveConnection connection = batchingConnection( batchSize );
+			return loop( entities, batchingHelperSession::reactiveUpsert )
+					.thenCompose( v -> connection.executeBatch() )
+					.whenComplete( (v, throwable) -> batchingHelperSession.setJdbcBatchSize( jdbcBatchSize ) );
+		} );
 	}
 
 	@Override
 	public CompletionStage<Void> reactiveInsertAll(Object... entities) {
-		return loop( entities, batchingHelperSession::reactiveInsert )
-				.thenCompose( v -> batchingHelperSession.getReactiveConnection().executeBatch() );
+		return enqueue( () -> loop( entities, batchingHelperSession::reactiveInsert )
+				.thenCompose( v -> batchingHelperSession.getReactiveConnection().executeBatch() ) );
 	}
 
 	@Override
 	public CompletionStage<Void> reactiveInsertAll(int batchSize, Object... entities) {
-		final Integer jdbcBatchSize = batchingHelperSession.getJdbcBatchSize();
-		batchingHelperSession.setJdbcBatchSize( batchSize );
-		final ReactiveConnection connection = batchingConnection( batchSize );
-		return loop( entities, batchingHelperSession::reactiveInsert )
-				.thenCompose( v -> connection.executeBatch() )
-				.whenComplete( (v, throwable) -> batchingHelperSession.setJdbcBatchSize( jdbcBatchSize ) );
+		return enqueue( () -> {
+			final Integer jdbcBatchSize = batchingHelperSession.getJdbcBatchSize();
+			batchingHelperSession.setJdbcBatchSize( batchSize );
+			final ReactiveConnection connection = batchingConnection( batchSize );
+			return loop( entities, batchingHelperSession::reactiveInsert )
+					.thenCompose( v -> connection.executeBatch() )
+					.whenComplete( (v, throwable) -> batchingHelperSession.setJdbcBatchSize( jdbcBatchSize ) );
+		} );
 	}
 
 	@Override
 	public CompletionStage<Void> reactiveUpdateAll(Object... entities) {
-		return loop( entities, batchingHelperSession::reactiveUpdate )
-				.thenCompose( v -> batchingHelperSession.getReactiveConnection().executeBatch() );
+		return enqueue( () -> loop( entities, batchingHelperSession::reactiveUpdate )
+				.thenCompose( v -> batchingHelperSession.getReactiveConnection().executeBatch() ) );
 	}
 
 	@Override
 	public CompletionStage<Void> reactiveUpdateAll(int batchSize, Object... entities) {
-		final Integer jdbcBatchSize = batchingHelperSession.getJdbcBatchSize();
-		batchingHelperSession.setJdbcBatchSize( batchSize );
-		final ReactiveConnection connection = batchingConnection( batchSize );
-		return loop( entities, batchingHelperSession::reactiveUpdate )
-				.thenCompose( v -> connection.executeBatch() )
-				.whenComplete( (v, throwable) -> batchingHelperSession.setJdbcBatchSize( jdbcBatchSize ) );
+		return enqueue( () -> {
+			final Integer jdbcBatchSize = batchingHelperSession.getJdbcBatchSize();
+			batchingHelperSession.setJdbcBatchSize( batchSize );
+			final ReactiveConnection connection = batchingConnection( batchSize );
+			return loop( entities, batchingHelperSession::reactiveUpdate )
+					.thenCompose( v -> connection.executeBatch() )
+					.whenComplete( (v, throwable) -> batchingHelperSession.setJdbcBatchSize( jdbcBatchSize ) );
+		} );
 	}
 
 	@Override
 	public CompletionStage<Void> reactiveDeleteAll(Object... entities) {
-		return loop( entities, batchingHelperSession::reactiveDelete )
-				.thenCompose( v -> batchingHelperSession.getReactiveConnection().executeBatch() );
+		return enqueue( () -> loop( entities, batchingHelperSession::reactiveDelete )
+				.thenCompose( v -> batchingHelperSession.getReactiveConnection().executeBatch() ) );
 	}
 
 	@Override
 	public CompletionStage<Void> reactiveDeleteAll(int batchSize, Object... entities) {
-		final Integer jdbcBatchSize = batchingHelperSession.getJdbcBatchSize();
-		batchingHelperSession.setJdbcBatchSize( batchSize );
-		final ReactiveConnection connection = batchingConnection( batchSize );
-		return loop( entities, batchingHelperSession::reactiveDelete ).thenCompose( v -> connection.executeBatch() )
-				.whenComplete( (v, throwable) -> batchingHelperSession.setJdbcBatchSize( jdbcBatchSize ) );
+		return enqueue( () -> {
+			final Integer jdbcBatchSize = batchingHelperSession.getJdbcBatchSize();
+			batchingHelperSession.setJdbcBatchSize( batchSize );
+			final ReactiveConnection connection = batchingConnection( batchSize );
+			return loop( entities, batchingHelperSession::reactiveDelete )
+					.thenCompose( v -> connection.executeBatch() )
+					.whenComplete( (v, throwable) -> batchingHelperSession.setJdbcBatchSize( jdbcBatchSize ) );
+		} );
 	}
 
 	@Override
 	public CompletionStage<Void> reactiveRefreshAll(Object... entities) {
-		return loop( entities, batchingHelperSession::reactiveRefresh )
-				.thenCompose( v -> batchingHelperSession.getReactiveConnection().executeBatch() );
+		return enqueue( () -> loop( entities, batchingHelperSession::reactiveRefresh )
+				.thenCompose( v -> batchingHelperSession.getReactiveConnection().executeBatch() ) );
 	}
 
 	@Override
 	public CompletionStage<Void> reactiveRefreshAll(int batchSize, Object... entities) {
-		final Integer jdbcBatchSize = batchingHelperSession.getJdbcBatchSize();
-		batchingHelperSession.setJdbcBatchSize( batchSize );
-		final ReactiveConnection connection = batchingConnection( batchSize );
-		return loop( entities, batchingHelperSession::reactiveRefresh )
-				.thenCompose( v -> connection.executeBatch() )
-				.whenComplete( (v, throwable) -> batchingHelperSession.setJdbcBatchSize( jdbcBatchSize ) );
+		return enqueue( () -> {
+			final Integer jdbcBatchSize = batchingHelperSession.getJdbcBatchSize();
+			batchingHelperSession.setJdbcBatchSize( batchSize );
+			final ReactiveConnection connection = batchingConnection( batchSize );
+			return loop( entities, batchingHelperSession::reactiveRefresh )
+					.thenCompose( v -> connection.executeBatch() )
+					.whenComplete( (v, throwable) -> batchingHelperSession.setJdbcBatchSize( jdbcBatchSize ) );
+		} );
 	}
 
 	private ReactiveConnection batchingConnection(int batchSize) {
@@ -832,7 +890,7 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 			throw new SessionException( "proxies cannot be fetched by a stateless session" );
 		}
 		// unless we are still in the process of handling a top-level load
-		return reactiveGet( entityName, id );
+		return doReactiveGet( entityName, id, LockMode.NONE, null );
 	}
 
 	@Override
@@ -842,7 +900,7 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 		// IMPLEMENTATION NOTE: increment/decrement the load count before/after getting the value
 		//                      to ensure that #get does not clear the PersistenceContext.
 		persistenceContext.beforeLoad();
-		return this.reactiveGet( entityName, id )
+		return this.doReactiveGet( entityName, id, LockMode.NONE, null )
 				.whenComplete( (r, e) -> persistenceContext.afterLoad() );
 	}
 
@@ -886,7 +944,15 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 
 	@Override
 	public <T> CompletionStage<T> reactiveFetch(T association, boolean unproxy) {
+		return enqueue( () -> doReactiveFetch( association, unproxy ) );
+	}
+
+	public <T> CompletionStage<T> internalReactiveFetch(T association, boolean unproxy) {
 		checkOpen();
+		return doReactiveFetch( association, unproxy );
+	}
+
+	private <T> CompletionStage<T> doReactiveFetch(T association, boolean unproxy) {
 		if ( association == null ) {
 			return nullFuture();
 		}

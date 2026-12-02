@@ -182,6 +182,7 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 	private final Thread associatedWorkThread;
 	private PersistenceContext reactivePersistenceContext;
 	private boolean markedForRollbackOnly;
+	private CompletionStage<Void> previousOperation = voidFuture();
 
 	public ReactiveSessionImpl(SessionFactoryImpl delegate, StatefulOptions options, ReactiveConnection connection) {
 		super( delegate, options );
@@ -236,6 +237,43 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 
 	private void threadCheck() {
 		InternalStateAssertions.assertCurrentThreadMatches( associatedWorkThread );
+	}
+
+	/**
+	 * Run an operation after the ones already started on this session.
+	 * <p>
+	 * A session runs one operation at a time, but an application can start the next one before
+	 * the previous one has finished, for example by calling {@code persist()} in a loop without
+	 * chaining the returned {@link CompletionStage}, or by combining several {@code Uni}s.
+	 * Each operation starts when the previous one has finished, in the order of the calls.
+	 * There are no locks: a session is used from a single thread, this only handles the calls
+	 * that don't wait for the previous asynchronous operation.
+	 * <p>
+	 * Like in Hibernate ORM, a failed operation doesn't prevent the following ones from running:
+	 * the failure is reported to the caller of that operation only, and the exception converter
+	 * marks the transaction for rollback when needed. For example, an application can recover
+	 * from a failure and keep using the session:
+	 * <pre>
+	 * session.persist( detachedBook )                      // fails
+	 *        .handle( (v, e) -> null )                      // the application recovers
+	 *        .thenCompose( v -> session.persist( newBook ) ); // must still run
+	 * </pre>
+	 * That's why the following operation waits for {@code result.handle( (v, e) -> null )}
+	 * and not for {@code result.thenApply( ... )}: the latter fails when the operation fails,
+	 * and {@code thenCompose()} would skip every following operation.
+	 * <p>
+	 * An operation that is already running must not enqueue the operations it calls,
+	 * see {@link ReactiveSessionInternals}: they would wait for it to finish.
+	 */
+	public <T> CompletionStage<T> enqueue(Supplier<CompletionStage<T>> operation) {
+		// Throw directly instead of failing the returned stage
+		// (this also checks that we are on the right thread)
+		checkOpen();
+		final CompletionStage<T> result = previousOperation
+				.thenCompose( ignored -> operation.get() );
+		// The next operation starts when this one is over, whatever its outcome
+		previousOperation = result.handle( (v, e) -> null );
+		return result;
 	}
 
 	@Override
@@ -366,6 +404,14 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 	//Note: when making changes to this method, please also consider
 	//      the similar code in Mutiny.fetch() and Stage.fetch()
 	public <T> CompletionStage<T> reactiveFetch(T association, boolean unproxy) {
+		return enqueue( () -> doReactiveFetch( association, unproxy ) );
+	}
+
+	public <T> CompletionStage<T> internalReactiveFetch(T association, boolean unproxy) {
+		return doReactiveFetch( association, unproxy );
+	}
+
+	private <T> CompletionStage<T> doReactiveFetch(T association, boolean unproxy) {
 		checkOpen();
 		if ( association == null ) {
 			return nullFuture();
@@ -417,20 +463,22 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 
 	@Override
 	public <E, T> CompletionStage<T> reactiveFetch(E entity, Attribute<E, T> field) {
-		final ReactiveEntityPersister entityPersister = (ReactiveEntityPersister) getEntityPersister( null, entity );
-		LazyAttributeLoadingInterceptor lazyAttributeLoadingInterceptor = entityPersister.getBytecodeEnhancementMetadata()
-				.extractInterceptor( entity );
-		final String attributeName = field.getName();
-		if ( !lazyAttributeLoadingInterceptor.isAttributeLoaded( attributeName ) ) {
-			return ( (CompletionStage<T>) lazyAttributeLoadingInterceptor.fetchAttribute( entity, field.getName() ) )
-					.thenApply( value -> {
-						lazyAttributeLoadingInterceptor.attributeInitialized( attributeName );
-						return value;
-					} );
-		}
-		else {
-			return completedFuture( (T) entityPersister.getPropertyValue( entity, attributeName ) );
-		}
+		return enqueue( () -> {
+			final ReactiveEntityPersister entityPersister = (ReactiveEntityPersister) getEntityPersister( null, entity );
+			LazyAttributeLoadingInterceptor lazyAttributeLoadingInterceptor = entityPersister.getBytecodeEnhancementMetadata()
+					.extractInterceptor( entity );
+			final String attributeName = field.getName();
+			if ( !lazyAttributeLoadingInterceptor.isAttributeLoaded( attributeName ) ) {
+				return ((CompletionStage<T>) lazyAttributeLoadingInterceptor.fetchAttribute( entity, field.getName() ))
+						.thenApply( value -> {
+							lazyAttributeLoadingInterceptor.attributeInitialized( attributeName );
+							return value;
+						} );
+			}
+			else {
+				return completedFuture( (T) entityPersister.getPropertyValue( entity, attributeName ) );
+			}
+		} );
 	}
 
 	@Override
@@ -1027,14 +1075,12 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 
 	@Override
 	public CompletionStage<Void> reactivePersist(Object entity) {
-		checkOpen();
-		return firePersist( new PersistEvent( null, entity, this ) );
+		return enqueue( () -> firePersist( new PersistEvent( null, entity, this ) ) );
 	}
 
 	@Override
 	public CompletionStage<Void> reactivePersist(String entityName, Object entity) {
-		checkOpen();
-		return firePersist( new PersistEvent( entityName, entity, this ) );
+		return enqueue( () -> firePersist( new PersistEvent( entityName, entity, this ) ) );
 	}
 
 	@Override
@@ -1053,12 +1099,13 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 
 	@Override
 	public CompletionStage<Void> reactivePersistAll(Object... entities) {
-		checkOpen();
-		checkNoUnresolvedActionsBeforeOperation();
+		return enqueue( () -> {
+			checkNoUnresolvedActionsBeforeOperation();
 
-		// A single operation: an entity can reference another entity that appears later in the array
-		return loop( entities, entity -> firePersistEvent( new PersistEvent( null, entity, this ) ) )
-				.handle( (v, e) -> returnNullorRethrow( checkNoUnresolvedActionsAfterOperation( e ) ) );
+			// A single operation: an entity can reference another entity that appears later in the array
+			return loop( entities, entity -> firePersistEvent( new PersistEvent( null, entity, this ) ) )
+					.handle( (v, e) -> returnNullorRethrow( checkNoUnresolvedActionsAfterOperation( e ) ) );
+		} );
 	}
 
 	private CompletionStage<Void> firePersistEvent(PersistEvent event) {
@@ -1109,8 +1156,7 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 
 	@Override
 	public CompletionStage<Void> reactiveRemove(Object entity) {
-		checkOpen();
-		return fireRemove( new DeleteEvent( entity, this ) );
+		return enqueue( () -> fireRemove( new DeleteEvent( entity, this ) ) );
 	}
 
 	@Override
@@ -1177,8 +1223,7 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 
 	@Override
 	public <T> CompletionStage<T> reactiveMerge(T object) throws HibernateException {
-		checkOpen();
-		return fireMerge( new MergeEvent( null, object, this ) );
+		return enqueue( () -> fireMerge( new MergeEvent( null, object, this ) ) );
 	}
 
 	@Override
@@ -1275,13 +1320,14 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 
 	@Override
 	public CompletionStage<Void> reactiveFlush() {
-		checkOpen();
-		return doFlush();
+		return enqueue( this::doFlush );
 	}
 
 	@Override
 	public CompletionStage<Void> reactiveAutoflush() {
-		return getHibernateFlushMode().lessThan( FlushMode.COMMIT ) ? voidFuture() : doFlush();
+		return enqueue( () ->
+				getHibernateFlushMode().lessThan( FlushMode.COMMIT ) ? voidFuture() : doFlush()
+		);
 	}
 
 	@Override
@@ -1319,7 +1365,7 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 		return doFlush();
 	}
 
-	private CompletionStage<Void> doFlush() {
+	CompletionStage<Void> doFlush() {
 		checkTransactionNeededForUpdateOperation( "no transaction is in progress" );
 		pulseTransactionCoordinator();
 
@@ -1343,8 +1389,7 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 
 	@Override
 	public CompletionStage<Void> reactiveRefresh(Object entity, LockOptions lockOptions) {
-		checkOpen();
-		return fireRefresh( new RefreshEvent( entity, lockOptions, this ) );
+		return enqueue( () -> fireRefresh( new RefreshEvent( entity, lockOptions, this ) ) );
 	}
 
 	@Override
@@ -1396,8 +1441,7 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 
 	@Override
 	public CompletionStage<Void> reactiveLock(Object object, LockOptions lockOptions) {
-		checkOpen();
-		return fireLock( new LockEvent( object, lockOptions, this ) );
+		return enqueue( () -> fireLock( new LockEvent( object, lockOptions, this ) ) );
 	}
 
 	@Override
@@ -1407,8 +1451,7 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 
 	@Override
 	public CompletionStage<Void> reactiveLock(String entityName, Object object, LockOptions lockOptions) {
-		checkOpen();
-		return fireLock( new LockEvent( entityName, object, lockOptions, this ) );
+		return enqueue( () -> fireLock( new LockEvent( entityName, object, lockOptions, this ) ) );
 	}
 
 	private CompletionStage<Void> fireLock(LockEvent event) {
@@ -1428,6 +1471,14 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 
 	@Override
 	public <T> CompletionStage<T> reactiveGet(Class<T> entityClass, Object id) {
+		return enqueue( () -> doReactiveGet( entityClass, id ) );
+	}
+
+	<T> CompletionStage<T> internalReactiveGet(Class<T> entityClass, Object id) {
+		return doReactiveGet( entityClass, id );
+	}
+
+	private <T> CompletionStage<T> doReactiveGet(Class<T> entityClass, Object id) {
 		return reactiveById( entityClass ).load( id );
 	}
 
@@ -1445,7 +1496,14 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 			Object id,
 			LockOptions lockOptions,
 			EntityGraph<T> fetchGraph) {
-		checkOpen();
+		return enqueue( () -> doReactiveFind( entityClass, id, lockOptions, fetchGraph ) );
+	}
+
+	private <T> CompletionStage<T> doReactiveFind(
+			Class<T> entityClass,
+			Object id,
+			LockOptions lockOptions,
+			EntityGraph<T> fetchGraph) {
 		return supplyStage( () -> {
 			if ( fetchGraph != null ) {
 				getLoadQueryInfluencers()
@@ -1525,16 +1583,19 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 
 	@Override
 	public <T> CompletionStage<List<T>> reactiveFind(Class<T> entityClass, Object... ids) {
-		return new ReactiveMultiIdentifierLoadAccessImpl<>( entityClass ).multiLoad( ids );
+		return enqueue( () -> new ReactiveMultiIdentifierLoadAccessImpl<>( entityClass ).multiLoad( ids ) );
 	}
 
 	@Override
 	public <T> CompletionStage<T> reactiveFind(Class<T> entityClass, Map<String, Object> ids) {
-		final ReactiveEntityPersister persister = entityPersister( entityClass );
-		final Object normalizedIdValues = persister.getNaturalIdMapping().normalizeInput( ids );
-		return new NaturalIdLoadAccessImpl<T>( this, persister, requireEntityPersister( entityClass ) )
-				.resolveNaturalId( normalizedIdValues )
-				.thenCompose( id -> reactiveFind( entityClass, id ) );
+		return enqueue( () -> {
+			final ReactiveEntityPersister persister = entityPersister( entityClass );
+			final Object normalizedIdValues = persister.getNaturalIdMapping().normalizeInput( ids );
+			return new NaturalIdLoadAccessImpl<T>( this, persister, requireEntityPersister( entityClass ) )
+					.resolveNaturalId( normalizedIdValues )
+					// Already enqueued: call the find logic directly to avoid a deadlock
+					.thenCompose( id -> doReactiveFind( entityClass, id, null, null ) );
+		} );
 	}
 
 	private <T> ReactiveEntityPersister entityPersister(Class<T> entityClass) {
