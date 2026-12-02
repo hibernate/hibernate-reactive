@@ -22,7 +22,6 @@ import org.hibernate.action.queue.spi.ActionQueueCheckpoint;
 import org.hibernate.action.queue.spi.CollectionMutationInput;
 import org.hibernate.action.queue.spi.CollectionTransition;
 import org.hibernate.audit.ModificationType;
-import org.hibernate.audit.spi.AuditWriter;
 import org.hibernate.engine.spi.EntityEntry;
 import org.hibernate.engine.spi.EntityKey;
 import org.hibernate.engine.spi.TransactionCompletionCallbacksImplementor;
@@ -281,13 +280,8 @@ public class ReactiveCollectionActionRedirectingActionQueue implements ActionQue
 	}
 
 	@Override
-	public void addAuditEntry(
-			EntityKey entityKey,
-			Object entity,
-			Object[] values,
-			ModificationType modificationType,
-			AuditWriter writer) {
-		delegate.addAuditEntry( entityKey, entity, values, modificationType, writer );
+	public void addAuditEntry(EntityKey entityKey, ModificationType modificationType) {
+		delegate.addAuditEntry( entityKey, modificationType );
 	}
 
 	@Override
