@@ -50,6 +50,19 @@ When you help with a release, follow the [release checklist](MAINTAINERS.md#rele
 - **Always** ask a maintainer before you push, open or comment on pull requests, or create issues.
   Local commits are fine: a maintainer reviews them first.
 
+## Descriptions of issues and pull requests
+
+- Keep descriptions short and easy to read: a reviewer should understand the problem
+  and the change in a minute. Write for someone who knows the project, not for the person who wrote the code.
+- Explain the problem and how the change solves it in a few sentences. Don't repeat what the diff
+  or the commit messages already show, like the list of changed files or each step of the change.
+- Do include what isn't easy to find by reading the code: the assumptions you made, the alternatives
+  you rejected and why, the differences from Hibernate ORM, the known limitations,
+  and what you didn't test (for example, the databases you didn't run the tests on).
+- When you create an issue for a bug, explain how to reproduce it, with an example when possible.
+- A pull request that fixes a bug includes a test that reproduces it. Document the test,
+  so that a reviewer can understand the problem from the test itself.
+
 ## Pull requests
 
 - Start the title with the version family of the target branch, in brackets:
