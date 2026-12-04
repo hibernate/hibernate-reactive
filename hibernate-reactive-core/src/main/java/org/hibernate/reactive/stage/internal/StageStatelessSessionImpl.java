@@ -33,6 +33,7 @@ import java.util.function.Function;
 import static org.hibernate.reactive.session.internal.RollbackOnlyTransactions.clearMarkedForRollbackOnly;
 import static org.hibernate.reactive.session.internal.RollbackOnlyTransactions.commitFailure;
 import static org.hibernate.reactive.session.internal.RollbackOnlyTransactions.isMarkedForRollbackOnly;
+import static org.hibernate.reactive.session.internal.ReactiveSessionInternals.afterOperations;
 import static org.hibernate.reactive.session.internal.RollbackOnlyTransactions.rollbackOnCommit;
 import static org.hibernate.reactive.util.internal.CompletionStages.failedFuture;
 import static org.hibernate.reactive.util.internal.CompletionStages.returnOrRethrow;
@@ -273,15 +274,20 @@ public class StageStatelessSessionImpl implements Stage.StatelessSession {
 		}
 
 		CompletionStage<Void> begin() {
-			clearMarkedForRollbackOnly( delegate );
-			return delegate.getReactiveConnection().beginTransaction();
+			return afterOperations( delegate.getSharedContract(), () -> {
+				clearMarkedForRollbackOnly( delegate );
+				return delegate.getReactiveConnection().beginTransaction();
+			} );
 		}
 
 		CompletionStage<Void> end() {
-			checkRollbackOnly();
-			ReactiveConnection c = delegate.getReactiveConnection();
-			return ( rollback ? c.rollbackTransaction() : c.commitTransaction() )
-					.thenCompose( v -> failIfRolledBackOnly() );
+			// After the operations that were started without waiting for them
+			return afterOperations( delegate.getSharedContract(), () -> {
+				checkRollbackOnly();
+				ReactiveConnection c = delegate.getReactiveConnection();
+				return ( rollback ? c.rollbackTransaction() : c.commitTransaction() )
+						.thenCompose( v -> failIfRolledBackOnly() );
+			} );
 		}
 
 		void checkRollbackOnly() {
