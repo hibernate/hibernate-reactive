@@ -73,6 +73,7 @@ import org.hibernate.query.sqm.tree.spi.select.SqmQuerySpec;
 import org.hibernate.query.sqm.tree.spi.select.SqmSelectStatement;
 import org.hibernate.query.sqm.tree.spi.update.SqmUpdateStatement;
 import org.hibernate.reactive.common.AffectedEntities;
+import org.hibernate.reactive.common.InternalStateAssertions;
 import org.hibernate.reactive.common.ResultSetMapping;
 import org.hibernate.reactive.engine.internal.ReactivePersistenceContextAdapter;
 import org.hibernate.reactive.id.ReactiveIdentifierGenerator;
@@ -200,10 +201,12 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 	private final PersistenceContext persistenceContext;
 	private final boolean connectionProvided;
 	private boolean markedForRollbackOnly;
+	private final Thread associatedWorkThread;
 	private final OperationQueue operationQueue = new OperationQueue();
 
 	public ReactiveStatelessSessionImpl(SessionFactoryImpl factory, StatelessOptions options, ReactiveConnection connection) {
 		super( factory, options );
+		associatedWorkThread = Thread.currentThread();
 		connectionProvided = options.getConnection() != null;
 		// The observer is called after the inspection, so that it sees the SQL that is executed
 		reactiveConnection = StatementInspectingConnection.wrap(
@@ -223,6 +226,7 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 			ReactiveConnection connection,
 			PersistenceContext persistenceContext) {
 		super( factory, options );
+		associatedWorkThread = Thread.currentThread();
 		connectionProvided = options.getConnection() != null;
 		this.persistenceContext = persistenceContext;
 		// StatelessSession should not allow JDBC batching, because that would change
@@ -253,7 +257,7 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 	}
 
 	private void threadCheck() {
-		// FIXME: We should check the threads like we do in ReactiveSessionImpl
+		InternalStateAssertions.assertCurrentThreadMatches( associatedWorkThread );
 	}
 
 	/**
