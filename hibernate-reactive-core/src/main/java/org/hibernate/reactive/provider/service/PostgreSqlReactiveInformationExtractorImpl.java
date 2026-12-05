@@ -164,6 +164,9 @@ public class PostgreSqlReactiveInformationExtractorImpl extends AbstractReactive
 				return SqlTypes.TIMESTAMP_UTC;
 			case "bytea":
 				return Types.VARBINARY;
+			case "text":
+			case "varchar":
+				return Types.VARCHAR;
 			case "_numeric":
 			case "_bool":
 			case "_int8":
