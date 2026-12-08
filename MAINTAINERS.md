@@ -28,13 +28,10 @@ Before the release:
 
 ### Performing the release
 
-* Trigger the release job on CI for the branch you want to release.
-  Only `RELEASE_VERSION` is mandatory, e.g. `5.1.0.Final`.
-  Paste the highlights, if any, in `RELEASE_HIGHLIGHTS`:
-  they can use the same placeholders as github_release_notes.md, e.g. `{{releaseVersionFamily}}`.
-  Use `RELEASE_DRY_RUN` to check the release without publishing anything.
-  Jenkins shows a new parameter of the job only after a build with the Jenkinsfile that adds it:
-  if `RELEASE_HIGHLIGHTS` is missing, run a dry run first.
+Open [Publish release or snapshot](https://github.com/hibernate/hibernate-reactive/actions/workflows/publish.yml),
+select the branch, choose **Release**, and enter the version. Select **Dry run** to rehearse the release.
+Follow the link in the run summary for publishing progress. See the [shared publishing guide](https://github.com/hibernate/.github/blob/main/PUBLISHING.md) for scheduling and recovery.
+
 * The job updates the default versions of Hibernate Reactive and Vert.x in the [JBang templates](tooling/jbang)
   to the release, with `./gradlew :release:updateJBangTemplates -PreleaseVersion=...`, and commits them before the release commit.
   The templates work once the artifacts are on Maven Central.
