@@ -122,6 +122,7 @@ import org.hibernate.reactive.logging.internal.LoggerFactory;
 import org.hibernate.reactive.persister.entity.internal.ReactiveEntityPersister;
 import org.hibernate.reactive.pool.BatchingConnection;
 import org.hibernate.reactive.pool.ReactiveConnection;
+import org.hibernate.reactive.pool.internal.StatementInspectingConnection;
 import org.hibernate.reactive.query.ReactiveMutationQuery;
 import org.hibernate.reactive.query.ReactiveNativeQuery;
 import org.hibernate.reactive.query.ReactiveQuery;
@@ -187,11 +188,15 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 		super( delegate, options );
 		InternalStateAssertions.assertUseOnEventLoop();
 		this.associatedWorkThread = Thread.currentThread();
+		ReactiveConnection inspectedConnection = StatementInspectingConnection.wrap(
+				connection,
+				getJdbcSessionContext().getStatementInspector()
+		);
 		//matches configuration property "hibernate.jdbc.batch_size" :
 		Integer batchSize = getConfiguredJdbcBatchSize();
 		reactiveConnection = batchSize == null || batchSize < 2
-				? connection
-				: new BatchingConnection( connection, batchSize );
+				? inspectedConnection
+				: new BatchingConnection( inspectedConnection, batchSize );
 	}
 
 	@Override
