@@ -1,36 +1,53 @@
-# SPDX-License-Identifier: Apache-2.0
-# Copyright Red Hat Inc. and Hibernate Authors
+# Nightly CI: runs the same databases as ci.yml plus all supported test JDKs.
+# Uses the same reusable workflow as ci.yml for the build + test pattern.
+# Dispatched by nightly-dispatch.yml on the default branch.
 
 name: Nightly
+run-name: Nightly (${{ github.ref_name }})
 
 on:
-  schedule:
-    - cron: '25 3 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: { }
 
 jobs:
-  # A scheduler can only run on the default branch.
-  # With workflow_call, we can pass the branch we want to test as parameter so that we can check it out instead of the
-  # default branch
-  build-snapshots:
-    strategy:
-      fail-fast: false
-      matrix:
-        branch: [ 'wip/3.1', 'wip/3.2', 'wip/3.4', 'wip/5.0', 'wip/main' ]
+  build:
     uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
     with:
-      branch: ${{ matrix.branch }}
+      # Nightly jobs omit runner-property so they use free GitHub-hosted runners.
+      # Longer runtimes are acceptable for nightlies and avoid RunsOn charges.
+      #
+      # --- JDKs ---
+      # We enable preview features when testing newer builds of OpenJDK:
+      # even if we don't use these features, just enabling them can cause
+      # side effects and it's useful to test that.
+      matrix-json: >-
+        [
+          { "name": "MariaDB", "rdbms": "MariaDB" },
+          { "name": "MySQL", "rdbms": "MySQL" },
+          { "name": "PostgreSQL", "rdbms": "PostgreSQL" },
+          { "name": "MSSQLServer", "rdbms": "MSSQLServer" },
+          { "name": "CockroachDB", "rdbms": "CockroachDB" },
+          { "name": "Db2", "rdbms": "Db2" },
+          { "name": "Oracle", "rdbms": "Oracle" },
+          { "name": "JDK", "java-test-version": "21",
+            "java-launcher-args": "--enable-preview" },
+          { "name": "JDK", "java-test-version": "25",
+            "java-launcher-args": "--enable-preview" },
+          { "name": "JDK", "java-test-version": "27",
+            "java-test-from": "jdk.java.net",
+            "java-launcher-args": "--enable-preview" },
+          { "name": "JDK", "java-test-version": "28",
+            "java-test-from": "jdk.java.net",
+            "java-launcher-args": "--enable-preview" }
+        ]
+    secrets: inherit
 
   reproducible-build-check:
-    strategy:
-      fail-fast: false
-      matrix:
-        branch: [ 'main', '3.4' ]
     uses: hibernate/.github/.github/workflows/reproducible-build-check.yml@main
     with:
-      branch: ${{ matrix.branch }}
+      branch: ${{ github.ref_name }}
     permissions:
       contents: read
