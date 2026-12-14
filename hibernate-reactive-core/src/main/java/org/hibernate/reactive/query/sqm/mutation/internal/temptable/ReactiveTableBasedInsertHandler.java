@@ -42,6 +42,7 @@ import org.hibernate.reactive.sql.exec.internal.StandardReactiveSelectExecutor;
 import org.hibernate.reactive.sql.results.spi.ReactiveListResultsConsumer;
 import org.hibernate.reactive.util.internal.CompletionStages;
 import org.hibernate.sql.ast.spi.query.expression.JdbcParameter;
+import org.hibernate.sql.exec.internal.AbstractJdbcParameter;
 import org.hibernate.sql.exec.internal.JdbcParameterBindingImpl;
 import org.hibernate.sql.exec.internal.JdbcParameterBindingsImpl;
 import org.hibernate.sql.exec.spi.ExecutionContext;
@@ -199,8 +200,8 @@ public class ReactiveTableBasedInsertHandler extends TableBasedInsertHandler imp
 					);
 				}
 				var parameterBinders = rootTableInserter.temporaryTableIdUpdate().getParameterBinders();
-				var rootIdentity = (JdbcParameter) parameterBinders.get( 0 );
-				var rowNumber = (JdbcParameter) parameterBinders.get( 1 );
+				var rootIdentity = AbstractJdbcParameter.asJdbcParameter( parameterBinders.get( 0 ) );
+				var rowNumber = AbstractJdbcParameter.asJdbcParameter( parameterBinders.get( 1 ) );
 				var basicIdentifierMapping = (BasicEntityIdentifierMapping) identifierMapping;
 
 				if ( !rowNumberStartsAtOne ) {
@@ -354,8 +355,8 @@ public class ReactiveTableBasedInsertHandler extends TableBasedInsertHandler imp
 
 				var parameterBinders = rootTableInserter.temporaryTableIdentityUpdate()
 						.getParameterBinders();
-				var rootIdentity = (JdbcParameter) parameterBinders.get( 0 );
-				var entityIdentity = (JdbcParameter) parameterBinders.get( 1 );
+				var rootIdentity = AbstractJdbcParameter.asJdbcParameter( parameterBinders.get( 0 ) );
+				var entityIdentity = AbstractJdbcParameter.asJdbcParameter( parameterBinders.get( 1 ) );
 				return loop(entityTableToRootIdentity.entrySet(), entry -> {
 					JdbcMapping jdbcMapping = basicIdentifierMapping.getJdbcMapping();
 					updateBindings.addBinding(
