@@ -156,7 +156,7 @@ jobs:
           name: build-scan-data-initial
           path: ~/.gradle/build-scan-data
       - name: Upload docs preview
-        uses: hibernate/.github/actions/build-docs-preview@709cd8c0127dfa8918b6845cf476e72d2c2a04a8 # main
+        uses: hibernate/.github/actions/build-docs-preview@4b6bb3a0b79ca5c76ed94c4181c39907f8f55461 # main
         with:
           dist-path: 'documentation/build/asciidoc'
           src-paths: |
