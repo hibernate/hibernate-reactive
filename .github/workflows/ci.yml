@@ -1,0 +1,82 @@
+# Push/PR/manual CI: compile once, then run the database and JDK test matrix.
+# Uses the reusable build.yml workflow.
+
+name: CI
+
+on:
+  push:
+    branches:
+      - 'main'
+      - 'wip/**'
+      - '2.*'
+      - '3.*'
+    tags:
+      - '2.*'
+      - '3.*'
+  pull_request:
+    branches:
+      - 'main'
+      - 'wip/**'
+      - '2.*'
+      - '3.*'
+  workflow_dispatch:
+
+permissions: { }
+
+# See https://github.com/hibernate/hibernate-orm/pull/4615 for a description of the behavior we're getting.
+concurrency:
+  # Consider that two builds are in the same concurrency group (cannot run concurrently)
+  # if they use the same workflow and are about the same branch ("ref") or pull request.
+  group: "workflow = ${{ github.workflow }}, ref = ${{ github.event.ref }}, pr = ${{ github.event.pull_request.id }}"
+  # Cancel previous builds in the same concurrency group even if they are in progress
+  # for pull requests or pushes to forks (not the upstream repository).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.repository != 'hibernate/hibernate-reactive' }}
+
+jobs:
+
+  # --- Main build + test matrix (reusable workflow) ---
+  # Initial build compiles sources and renders docs; test matrix entries run in parallel after.
+
+  build:
+    # Skip push builds on forks for the main branch;
+    # this avoids duplicate CI when syncing the fork, since the upstream repo already runs CI on push to main.
+    if: github.repository == 'hibernate/hibernate-reactive' || !endsWith(github.ref, '/main')
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+    with:
+      # --- Databases ---
+      # Runner assignment comes from repository custom properties (RUNNER_DB_*);
+      # MSSQLServer, Db2, and Oracle use heavier runners for their containers.
+      #
+      # --- JDKs ---
+      # JDK 17 is tested implicitly through the database jobs (GRADLE_JAVA_VERSION).
+      example-mysql-runner-property: RUNNER_DB_MYSQL
+      example-postgresql-runner-property: RUNNER_DB_POSTGRESQL
+      matrix-json: >-
+        [
+          { "name": "MariaDB", "rdbms": "MariaDB",
+            "runner-property": "RUNNER_DB_MARIADB" },
+          { "name": "MySQL", "rdbms": "MySQL",
+            "runner-property": "RUNNER_DB_MYSQL" },
+          { "name": "PostgreSQL", "rdbms": "PostgreSQL",
+            "runner-property": "RUNNER_DB_POSTGRESQL" },
+          { "name": "MSSQLServer", "rdbms": "MSSQLServer",
+            "runner-property": "RUNNER_DB_MSSQL" },
+          { "name": "CockroachDB", "rdbms": "CockroachDB",
+            "runner-property": "RUNNER_DB_COCKROACHDB" },
+          { "name": "Db2", "rdbms": "Db2",
+            "runner-property": "RUNNER_DB_DB2" },
+          { "name": "Oracle", "rdbms": "Oracle",
+            "runner-property": "RUNNER_DB_ORACLE" },
+          { "name": "JDK", "java-test-version": "21",
+            "java-launcher-args": "--enable-preview",
+            "runner-property": "RUNNER_JDK" },
+          { "name": "JDK", "java-test-version": "25",
+            "java-launcher-args": "--enable-preview",
+            "runner-property": "RUNNER_JDK" },
+          { "name": "JDK", "java-test-version": "27",
+            "java-test-from": "jdk.java.net",
+            "java-launcher-args": "--enable-preview",
+            "runner-property": "RUNNER_JDK" }
+        ]
