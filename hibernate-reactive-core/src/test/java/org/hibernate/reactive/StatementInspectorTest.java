@@ -200,6 +200,33 @@ public class StatementInspectorTest extends BaseReactiveTest {
 		);
 	}
 
+	// Like testStatefulSessionInspectAndRewrite, but with a mutation query and the Stage API
+	@Test
+	public void testMutationQueryWithStages(VertxTestContext context) {
+		Book book = new Book( 10, "Ubik" );
+		Book renamed = new Book( 10, "Valis" );
+		DelegatingStatementInspector.setRewriter( sql -> INSPECTED_COMMENT + sql );
+
+		test( context, getSessionFactory()
+				.withTransaction( s -> s.persist( book ) )
+				.thenCompose( v -> getSessionFactory().withTransaction( s -> s
+						.createMutationQuery( "update StatementInspectorBook set title = :title where id = :id" )
+						.setParameter( "title", renamed.getTitle() )
+						.setParameter( "id", renamed.getId() )
+						.executeUpdate() ) )
+				.thenAccept( updated -> assertThat( updated ).isEqualTo( 1 ) )
+				.thenCompose( v -> getSessionFactory().withSession( s -> s.find( Book.class, renamed.getId() ) ) )
+				.thenAccept( found -> {
+					assertThat( found ).isEqualTo( renamed );
+					assertThat( DelegatingStatementInspector.inspectedSqls() )
+							.anySatisfy( sql -> assertThat( sql ).startsWithIgnoringCase( "update " ) );
+					assertThat( sqlTracker.getLoggedQueries() )
+							.isNotEmpty()
+							.allSatisfy( logged -> assertThat( logged ).startsWith( INSPECTED_COMMENT ) );
+				} )
+		);
+	}
+
 	public static class DelegatingStatementInspector implements StatementInspector {
 		private static final List<String> inspectedSqls = new CopyOnWriteArrayList<>();
 		private static volatile UnaryOperator<String> rewriter = UnaryOperator.identity();
