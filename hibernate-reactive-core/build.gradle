@@ -74,9 +74,11 @@ dependencies {
 
     // EHCache
     testRuntimeOnly(libs.org.ehcache.ehcache) {
-            capabilities {
-                requireCapability 'org.ehcache.modules:ehcache-xml-jakarta'
-            }
+        capabilities {
+            requireCapability 'org.ehcache.modules:ehcache-xml-jakarta'
+        }
+        // Use the JAXB runtime supplied by Hibernate ORM and avoid resolving Ehcache's version range.
+        exclude group: 'org.glassfish.jaxb', module: 'jaxb-runtime'
     }
     testRuntimeOnly(libs.org.hibernate.orm.hibernate.jcache)
 
