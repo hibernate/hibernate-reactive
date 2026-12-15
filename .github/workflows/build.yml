@@ -49,6 +49,7 @@ defaults:
 
 env:
   GRADLE_JAVA_VERSION: '17'
+  COMMON_GRADLE_ARGS: "-Igradle/init.gradle"
   MIRROR_MAVEN_CENTRAL_URL: "https://maven-central.storage-download.googleapis.com/maven2/"
   MIRROR_MAVEN_CENTRAL_FALLBACK: "true"
 
@@ -78,12 +79,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Maven Central mirror
-        run: |
-          if [[ -f gradle/init.gradle ]]; then
-            mkdir -p ~/.gradle/init.d
-            cp gradle/init.gradle ~/.gradle/init.d/mirror.gradle
-          fi
       - name: Set up Gradle JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -117,7 +112,8 @@ jobs:
 
       - name: Run build script
         run: |
-          ./gradlew assemble compileTestJava :documentation:asciidoctor --build-cache
+          read -ra common_gradle_args <<< "$COMMON_GRADLE_ARGS"
+          ./gradlew "${common_gradle_args[@]}" assemble compileTestJava :documentation:asciidoctor --build-cache
 
       - name: Create build cache tarball
         run: tar -czf gradle-build-cache.tgz -C ~ .gradle/caches/build-cache-1
@@ -158,12 +154,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Maven Central mirror
-        run: |
-          if [[ -f gradle/init.gradle ]]; then
-            mkdir -p ~/.gradle/init.d
-            cp gradle/init.gradle ~/.gradle/init.d/mirror.gradle
-          fi
       - name: Compute entry label
         run: |
           label="$_NAME"
@@ -243,7 +233,8 @@ jobs:
             gradle_args+=("-Porg.gradle.java.installations.paths=$jdk_paths")
           fi
 
-          ./gradlew build "${gradle_args[@]}"
+          read -ra common_gradle_args <<< "$COMMON_GRADLE_ARGS"
+          ./gradlew "${common_gradle_args[@]}" build "${gradle_args[@]}"
         env:
           RDBMS: ${{ matrix.rdbms || '' }}
           JAVA_TEST_VERSION: ${{ matrix.java-test-version || '' }}
@@ -324,12 +315,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Maven Central mirror
-        run: |
-          if [[ -f gradle/init.gradle ]]; then
-            mkdir -p ~/.gradle/init.d
-            cp gradle/init.gradle ~/.gradle/init.d/mirror.gradle
-          fi
       - name: Set up Gradle JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -359,12 +344,14 @@ jobs:
 
       - name: Print effective ORM version
         run: |
-          ./gradlew ":$EXAMPLE:dependencyInsight" --dependency org.hibernate.orm:hibernate-core --build-cache
+          read -ra common_gradle_args <<< "$COMMON_GRADLE_ARGS"
+          ./gradlew "${common_gradle_args[@]}" ":$EXAMPLE:dependencyInsight" --dependency org.hibernate.orm:hibernate-core --build-cache
         env:
           EXAMPLE: ${{ matrix.example }}
       - name: Run examples
         run: |
-          ./gradlew ":$EXAMPLE:runAllExamplesOn$DB" --build-cache
+          read -ra common_gradle_args <<< "$COMMON_GRADLE_ARGS"
+          ./gradlew "${common_gradle_args[@]}" ":$EXAMPLE:runAllExamplesOn$DB" --build-cache
         env:
           EXAMPLE: ${{ matrix.example }}
           DB: ${{ matrix.db }}
