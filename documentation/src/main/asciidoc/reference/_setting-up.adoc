@@ -297,6 +297,14 @@ the following settings:
 | `hibernate.highlight_sql`   | If `true`, log SQL with syntax highlighting via ANSI escape codes
 |===
 
+To inspect, or even rewrite, the SQL before it's sent to the database,
+set the property `hibernate.session_factory.statement_inspector` to the name of a class
+implementing `org.hibernate.resource.jdbc.spi.StatementInspector`.
+Every session of the factory calls it once for each statement, and once for each batch.
+Unlike in Hibernate ORM, the SQL it receives contains the parameter markers of the database,
+for example `$1` on PostgreSQL, instead of `?`.
+The statements of the <<_automatic_schema_export,schema export>> aren't inspected.
+
 == Logging information at startup
 
 During bootstrap, Hibernate Reactive logs some useful information at `INFO` level,
