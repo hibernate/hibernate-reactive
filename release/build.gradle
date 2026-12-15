@@ -73,8 +73,9 @@ def websiteSeriesFileTask = tasks.register( 'websiteSeriesFile' ) {
 	// We support the oldest versions accepted by the version check during bootstrap
 	def ormSeries = family( libs.versions.hibernateOrmMinimumVersion.get() )
 	def vertxSeries = family( libs.versions.vertxSqlClientMinimumVersion.get() )
-	// The JDKs we test with in CI (from ci.yml and nightly.yml),
-	// excluding the early-access builds (those with "java-test-from")
+	// The baseline JDK, which the database jobs use, and the JDKs we test with in CI
+	// (from ci.yml and nightly.yml), excluding the early-access builds (those with "java-test-from")
+	def baselineVersion = gradle.ext.baselineJavaVersion.asInt().toString()
 	def ciWorkflow = rootProject.file( '.github/workflows/ci.yml' )
 	def nightlyWorkflow = rootProject.file( '.github/workflows/nightly.yml' )
 	def extractVersions = { String text ->
@@ -82,7 +83,9 @@ def websiteSeriesFileTask = tasks.register( 'websiteSeriesFile' ) {
 	}
 	def nightlyText = nightlyWorkflow.text
 	def eaVersions = ( nightlyText =~ /"java-test-version":\s*"(\d+)",\s*\n\s*"java-test-from"/ ).collect { it[1] }
-	def javaVersions = ( ( extractVersions( ciWorkflow.text ) + extractVersions( nightlyText ) ) - eaVersions ).unique().sort()
+	def javaVersions = ( [baselineVersion] + ( extractVersions( ciWorkflow.text ) + extractVersions( nightlyText ) ) - eaVersions )
+			.unique()
+			.sort { it as int }
 	if ( javaVersions.isEmpty() ) {
 		throw new GradleException( "No JDK versions found in ${ciWorkflow} or ${nightlyWorkflow}" )
 	}
