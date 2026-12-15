@@ -113,7 +113,7 @@ jobs:
       - name: Run build script
         run: |
           read -ra common_gradle_args <<< "$COMMON_GRADLE_ARGS"
-          ./gradlew "${common_gradle_args[@]}" assemble compileTestJava :documentation:asciidoctor --build-cache
+          ./gradlew "${common_gradle_args[@]}" assemble compileTestJava --build-cache
 
       - name: Create build cache tarball
         run: tar -czf gradle-build-cache.tgz -C ~ .gradle/caches/build-cache-1
