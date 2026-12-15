@@ -43,6 +43,7 @@ jobs:
     permissions:
       contents: read
     with:
+      initial-build-runner-property: RUNNER_INITIAL
       # --- Databases ---
       # Runner assignment comes from repository custom properties (RUNNER_DB_*);
       # MSSQLServer, Db2, and Oracle use heavier runners for their containers.

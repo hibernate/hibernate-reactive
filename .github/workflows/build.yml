@@ -29,7 +29,6 @@ on:
         description: 'Name of the repository custom property for the initial build runner'
         type: string
         required: false
-        default: 'RUNNER_INITIAL'
       matrix-json:
         description: 'JSON array of test matrix entries'
         type: string
