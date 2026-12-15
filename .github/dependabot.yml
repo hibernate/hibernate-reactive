@@ -19,6 +19,7 @@ updates:
       - dependency-name: "dependabot/*"
       - dependency-name: "oracle-actions/*"
       - dependency-name: "redhat-actions/*"
+      - dependency-name: "runs-on/*"
 
   - package-ecosystem: "gradle"
     directory: "/"
@@ -99,6 +100,7 @@ updates:
       - dependency-name: "dependabot/*"
       - dependency-name: "oracle-actions/*"
       - dependency-name: "redhat-actions/*"
+      - dependency-name: "runs-on/*"
 
   - package-ecosystem: "gradle"
     directory: "/"
@@ -177,6 +179,7 @@ updates:
       - dependency-name: "dependabot/*"
       - dependency-name: "oracle-actions/*"
       - dependency-name: "redhat-actions/*"
+      - dependency-name: "runs-on/*"
 
   - package-ecosystem: "gradle"
     directory: "/"
