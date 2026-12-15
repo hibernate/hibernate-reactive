@@ -128,7 +128,7 @@ jobs:
       - name: Run build script
         run: |
           read -ra shared_args <<< "$COMMON_GRADLE_ARGS"
-          ./gradlew assemble compileTestJava :documentation:asciidoctor --build-cache "${shared_args[@]}"
+          ./gradlew assemble compileTestJava --build-cache "${shared_args[@]}"
         env:
           POPULATE_REMOTE_GRADLE_CACHE: ${{ github.event_name != 'pull_request' && github.repository == 'hibernate/hibernate-reactive' && 'true' || 'false' }}
           DEVELOCITY_ACCESS_KEY: "${{ steps.credentials.outputs.develocity-access-key }}"
