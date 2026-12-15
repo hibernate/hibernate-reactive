@@ -58,7 +58,7 @@ defaults:
 
 env:
   GRADLE_JAVA_VERSION: '17'
-  COMMON_GRADLE_ARGS: "-Dscan.uploadInBackground=false"
+  COMMON_GRADLE_ARGS: "-Igradle/init.gradle -Dscan.uploadInBackground=false"
   MIRROR_MAVEN_CENTRAL_URL: "https://maven-central.storage-download.googleapis.com/maven2/"
   MIRROR_MAVEN_CENTRAL_FALLBACK: "true"
 
@@ -88,12 +88,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Maven Central mirror
-        run: |
-          if [[ -f gradle/init.gradle ]]; then
-            mkdir -p ~/.gradle/init.d
-            cp gradle/init.gradle ~/.gradle/init.d/mirror.gradle
-          fi
       - name: Set up Gradle JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -191,12 +185,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Maven Central mirror
-        run: |
-          if [[ -f gradle/init.gradle ]]; then
-            mkdir -p ~/.gradle/init.d
-            cp gradle/init.gradle ~/.gradle/init.d/mirror.gradle
-          fi
       - name: Compute entry label
         run: |
           label="$_NAME"
@@ -371,12 +359,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Maven Central mirror
-        run: |
-          if [[ -f gradle/init.gradle ]]; then
-            mkdir -p ~/.gradle/init.d
-            cp gradle/init.gradle ~/.gradle/init.d/mirror.gradle
-          fi
       - name: Set up Gradle JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -459,12 +441,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Maven Central mirror
-        run: |
-          if [[ -f gradle/init.gradle ]]; then
-            mkdir -p ~/.gradle/init.d
-            cp gradle/init.gradle ~/.gradle/init.d/mirror.gradle
-          fi
       - name: Set up Gradle JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
