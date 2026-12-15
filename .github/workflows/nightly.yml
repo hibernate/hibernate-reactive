@@ -45,6 +45,9 @@ jobs:
     secrets: inherit
 
   reproducible-build-check:
+    # The wip branches use snapshots and version ranges:
+    # two builds of the same commit can resolve different versions
+    if: ${{ !startsWith( github.ref_name, 'wip/' ) }}
     uses: hibernate/.github/.github/workflows/reproducible-build-check.yml@main
     with:
       branch: ${{ github.ref_name }}
