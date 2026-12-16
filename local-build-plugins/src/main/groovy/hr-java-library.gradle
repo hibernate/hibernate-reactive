@@ -57,7 +57,10 @@ tasks.withType( JavaCompile ).configureEach {
 	options.encoding = 'UTF-8'
 }
 
-def coverageReportSuffix = hasProperty('db') ? property('db') : 'default'
+// Each job on CI stores its coverage data, and the Sonar job copies them all in the same directory:
+// the database and the JDK of the tests make the name unique, e.g. report-PostgreSQL.exec or report-default-jdk21.exec
+def coverageReportSuffix = ( hasProperty( 'db' ) ? property( 'db' ) : 'default' ) +
+		( hasProperty( 'test.jdk.version' ) ? "-jdk${property( 'test.jdk.version' )}" : '' )
 
 // Configure test tasks for all subprojects
 tasks.withType( Test ).configureEach {
