@@ -351,6 +351,8 @@ public class ReactiveOptionalTableUpdateOperation extends OptionalTableUpdateOpe
 	 *
 	 * @see OptionalTableUpdateOperation
 	 */
+	// The plans are never compared: the default equals() of a record, comparing the arrays by reference, is fine
+	@SuppressWarnings("java:S6218")
 	private record StatementPlan(JdbcMutationOperation operation, int[][] jdbcPositions) {
 		void bind(BindingGroup group, PreparedStatement statement, SharedSessionContractImplementor session)
 				throws SQLException {
