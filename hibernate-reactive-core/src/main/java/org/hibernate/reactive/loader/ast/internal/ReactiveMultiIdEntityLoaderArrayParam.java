@@ -10,7 +10,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
 
-import org.hibernate.LockMode;
 import org.hibernate.LockOptions;
 import org.hibernate.engine.spi.BatchFetchQueue;
 import org.hibernate.engine.spi.EntityEntry;
@@ -92,9 +91,7 @@ public class ReactiveMultiIdEntityLoaderArrayParam<E> extends ReactiveAbstractMu
 		}
 
 		final boolean coerce = isIdCoercionEnabled();
-		final LockOptions lockOptions = ( loadOptions.getLockOptions() == null )
-				? new LockOptions( LockMode.NONE )
-				: loadOptions.getLockOptions();
+		final LockOptions lockOptions = loadOptions.getLockOptions();
 
 		final List<Object> result = arrayList( ids.length );
 		final List<Object> idsToLoadFromDatabase = new ArrayList<>();
@@ -238,9 +235,7 @@ public class ReactiveMultiIdEntityLoaderArrayParam<E> extends ReactiveAbstractMu
 		}
 
 		final List<E> result = arrayList( ids.length );
-		final LockOptions lockOptions = ( loadOptions.getLockOptions() == null )
-				? new LockOptions( LockMode.NONE )
-				: loadOptions.getLockOptions();
+		final LockOptions lockOptions = loadOptions.getLockOptions();
 
 		//noinspection unchecked
 		final K[] idsToLoadFromDatabase = processResolvableEntities(
