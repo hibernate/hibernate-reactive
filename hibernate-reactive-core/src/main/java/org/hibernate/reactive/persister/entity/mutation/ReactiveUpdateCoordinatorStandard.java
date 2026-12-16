@@ -30,7 +30,11 @@ import org.hibernate.persister.entity.mutation.AttributeInclusionChecker;
 import org.hibernate.persister.entity.mutation.EntityTableMapping;
 import org.hibernate.persister.entity.mutation.UpdateCoordinatorStandard;
 import org.hibernate.reactive.engine.jdbc.env.internal.ReactiveMutationExecutor;
+import org.hibernate.sql.ast.spi.model.MutationGroup;
+import org.hibernate.sql.ast.spi.model.TableMutation;
 import org.hibernate.sql.model.MutationOperationGroup;
+import org.hibernate.sql.spi.mutation.MutationOperation;
+import org.hibernate.sql.spi.mutation.ValuesAnalysis;
 
 import static org.hibernate.engine.jdbc.mutation.internal.ModelMutationHelper.identifiedResultsCheck;
 import static org.hibernate.generator.EventType.UPDATE;
@@ -49,6 +53,9 @@ public class ReactiveUpdateCoordinatorStandard extends UpdateCoordinatorStandard
 
 	private CompletableFuture<GeneratedValues> updateResultStage;
 
+	// The dirty attributes of the update, see analyzeUpdateValues()
+	private int[] dirtyAttributeIndexes;
+
 	public ReactiveUpdateCoordinatorStandard(
 			EntityPersister entityPersister,
 			SessionFactoryImplementor factory,
@@ -57,6 +64,55 @@ public class ReactiveUpdateCoordinatorStandard extends UpdateCoordinatorStandard
 			MutationOperationGroup versionUpdateGroup,
 			BatchKey versionUpdateBatchkey) {
 		super( entityPersister, factory, staticUpdateGroup, batchKey, versionUpdateGroup, versionUpdateBatchkey );
+	}
+
+	@Override
+	protected MutationOperationGroup createOperationGroup(ValuesAnalysis valuesAnalysis, MutationGroup mutationGroup) {
+		return ReactiveMutationOperations.createOperationGroup( entityPersister(), factory(), valuesAnalysis, mutationGroup );
+	}
+
+	@Override
+	protected MutationOperation createOperation(ValuesAnalysis valuesAnalysis, TableMutation<?> singleTableMutation) {
+		return ReactiveMutationOperations.createOperation( factory(), valuesAnalysis, singleTableMutation );
+	}
+
+	/**
+	 * Keep the dirty attributes: Hibernate ORM reads them from the values analysis,
+	 * but they are not accessible from here.
+	 */
+	@Override
+	protected UpdateValuesAnalysisImpl analyzeUpdateValues(
+			Object entity,
+			Object[] values,
+			Object oldVersion,
+			Object[] oldValues,
+			int[] dirtyAttributeIndexes,
+			AttributeInclusionChecker inclusionChecker,
+			AttributeInclusionChecker lockingChecker,
+			AttributeInclusionChecker dirtinessChecker,
+			boolean restrictToTemporalExcluded,
+			Object rowId,
+			boolean forceDynamicUpdate,
+			boolean databaseDirtinessCheck,
+			SharedSessionContractImplementor session,
+			FilteredAssociationMutation filteredAssociations) {
+		this.dirtyAttributeIndexes = dirtyAttributeIndexes;
+		return super.analyzeUpdateValues(
+				entity,
+				values,
+				oldVersion,
+				oldValues,
+				dirtyAttributeIndexes,
+				inclusionChecker,
+				lockingChecker,
+				dirtinessChecker,
+				restrictToTemporalExcluded,
+				rowId,
+				forceDynamicUpdate,
+				databaseDirtinessCheck,
+				session,
+				filteredAssociations
+		);
 	}
 
 	// Utility method to use method reference
@@ -360,22 +416,12 @@ public class ReactiveUpdateCoordinatorStandard extends UpdateCoordinatorStandard
 		mutationExecutor.executeReactive(
 						entity,
 						valuesAnalysis,
-						(tableMapping) -> {
-							if ( tableMapping.isOptional()
-									&& !valuesAnalysis.getTablesWithNonNullValues().contains( tableMapping ) ) {
-								// the table is optional, and we have null values for all of its columns
-								// todo (6.0) : technically we might need to delete row here
-								return false;
-							}
-
-							//noinspection RedundantIfStatement
-							if ( !valuesAnalysis.getTablesNeedingUpdate().contains( tableMapping ) ) {
-								// nothing changed
-								return false;
-							}
-
-							return true;
-						},
+						// Like UpdateCoordinatorStandard#doDynamicUpdate: an optional table with only null values
+						// is included when it's dirty, so that its operation deletes the row
+						tableMapping -> tableMapping.isOptional()
+								&& !valuesAnalysis.getTablesWithNonNullValues().contains( tableMapping )
+								? dirtyAttributeIndexes == null || dirtyAttributeIndexes.length > 0
+								: valuesAnalysis.getTablesNeedingUpdate().contains( tableMapping ),
 						(statementDetails, affectedRowCount, batchPosition) -> identifiedResultsCheck(
 								statementDetails,
 								affectedRowCount,
