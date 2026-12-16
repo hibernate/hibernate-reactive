@@ -9,6 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletionStage;
 import java.util.function.Function;
@@ -317,6 +318,9 @@ public class ReactiveTableBasedInsertHandler extends TableBasedInsertHandler imp
 			Map<Object, Object> entityTableToRootIdentity,
 			SharedSessionContractImplementor session ) {
 		if ( rootTableInserter.rootTableInsertWithReturningSql() != null ) {
+			// Like in Hibernate ORM, the identity select and the insert with returning have the same condition:
+			// the identifiers have been selected in the temporary table
+			Objects.requireNonNull( entityTableToRootIdentity, "No identifiers selected from the temporary table" );
 			final GeneratedValuesMutationDelegate insertDelegate = entityPersister.getEntityPersister().getInsertDelegate();
 			final BasicEntityIdentifierMapping basicIdentifierMapping = (BasicEntityIdentifierMapping) identifierMapping;
 			// todo 7.0 : InsertGeneratedIdentifierDelegate will be removed once we're going to handle
