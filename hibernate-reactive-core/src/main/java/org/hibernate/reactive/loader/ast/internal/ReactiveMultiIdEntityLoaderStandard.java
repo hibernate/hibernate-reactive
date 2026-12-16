@@ -12,7 +12,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
 
-import org.hibernate.LockMode;
 import org.hibernate.LockOptions;
 import org.hibernate.dialect.Dialect;
 import org.hibernate.engine.jdbc.env.spi.JdbcEnvironment;
@@ -87,9 +86,7 @@ public class ReactiveMultiIdEntityLoaderStandard<T> extends ReactiveAbstractMult
 
 		final List<Object> result = CollectionHelper.arrayList( ids.length );
 
-		final LockOptions lockOptions = ( loadOptions.getLockOptions() == null )
-				? new LockOptions( LockMode.NONE )
-				: loadOptions.getLockOptions();
+		final LockOptions lockOptions = loadOptions.getLockOptions();
 
 		final int maxBatchSize = loadOptions.getBatchSize() != null && loadOptions.getBatchSize() > 0
 				? loadOptions.getBatchSize()
@@ -300,9 +297,7 @@ public class ReactiveMultiIdEntityLoaderStandard<T> extends ReactiveAbstractMult
 
 		final List<T> result = CollectionHelper.arrayList( ids.length );
 
-		final LockOptions lockOptions = loadOptions.getLockOptions() == null
-				? new LockOptions( LockMode.NONE )
-				: loadOptions.getLockOptions();
+		final LockOptions lockOptions = loadOptions.getLockOptions();
 
 		if ( loadOptions.isSessionCheckingEnabled() || loadOptions.isSecondLevelCacheCheckingEnabled() ) {
 			// the user requested that we exclude ids corresponding to already managed
