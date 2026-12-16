@@ -190,8 +190,6 @@ public class ReactiveTypeContributor implements TypeContributor {
 	 * @see TimestampUtcAsJdbcTimestampJdbcType
 	 */
 	private static class TimestampUtcAsLocalDateTimeJdbcType extends TimestampUtcAsJdbcTimestampJdbcType {
-		private static final Calendar UTC_CALENDAR = Calendar.getInstance( TimeZone.getTimeZone( "UTC" ) );
-
 		public static final TimestampUtcAsLocalDateTimeJdbcType INSTANCE = new TimestampUtcAsLocalDateTimeJdbcType();
 
 		@Override
@@ -203,7 +201,7 @@ public class ReactiveTypeContributor implements TypeContributor {
 					( (PreparedStatementAdaptor) st ).setTimestamp(
 							index,
 							Timestamp.from( instant ),
-							UTC_CALENDAR,
+							Calendar.getInstance( TimeZone.getTimeZone( "UTC" ) ),
 							ZonedDateTime::toLocalDateTime
 					);
 				}
@@ -214,7 +212,7 @@ public class ReactiveTypeContributor implements TypeContributor {
 					( (PreparedStatementAdaptor) st ).setTimestamp(
 							name,
 							Timestamp.from( instant ),
-							UTC_CALENDAR,
+							Calendar.getInstance( TimeZone.getTimeZone( "UTC" ) ),
 							ZonedDateTime::toLocalDateTime
 					);
 				}
