@@ -144,10 +144,9 @@ public class SqlClientConnection implements ReactiveConnection {
 				.handle( CompletionStages::handle )
 				.thenCompose( handler -> convertException( sql, handler ) )
 				.thenApply( rowSet -> {
-					for ( Row row : rowSet ) {
-						return row.get( idClass, 0 );
-					}
-					return null;
+					// The identifier is in the first row, if there's one
+					final RowIterator<Row> rows = rowSet.iterator();
+					return rows.hasNext() ? rows.next().get( idClass, 0 ) : null;
 				} );
 	}
 
