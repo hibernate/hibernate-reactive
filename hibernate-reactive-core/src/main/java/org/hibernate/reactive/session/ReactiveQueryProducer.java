@@ -57,13 +57,9 @@ public interface ReactiveQueryProducer extends ReactiveConnectionSupplier {
 		return reactiveFind( entityClass, id, (LockMode) null, null );
 	}
 
-	default <T> CompletionStage<T> reactiveGet(Class<T> entityClass, Object id) {
-		return reactiveFind( entityClass, id );
-	}
+	<T> CompletionStage<T> reactiveGet(Class<T> entityClass, Object id);
 
-	default <T> CompletionStage<List<T>> reactiveGet(Class<T> entityClass, Object... ids) {
-		return reactiveFind( entityClass, ids );
-	}
+	<T> CompletionStage<List<T>> reactiveGet(Class<T> entityClass, Object... ids);
 
 	<T> EntityGraph<T> createEntityGraph(Class<T> entity);
 

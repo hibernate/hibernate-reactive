@@ -96,6 +96,11 @@ public interface ReactiveSession extends ReactiveQueryProducer, ReactiveSharedSe
 
 	<T> CompletionStage<T> reactiveGet(Class<T> entityClass, Object id);
 
+	// Not a default in ReactiveQueryProducer: ReactiveStatelessSession implements reactiveFind() with reactiveGet()
+	default <T> CompletionStage<List<T>> reactiveGet(Class<T> entityClass, Object... ids) {
+		return reactiveFind( entityClass, ids );
+	}
+
 	<T> CompletionStage<T> reactiveFind(Class<T> entityClass, Object id, LockOptions lockOptions, EntityGraph<T> fetchGraph);
 
 	@Override
