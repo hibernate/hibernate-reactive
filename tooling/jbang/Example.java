@@ -6,10 +6,10 @@
  */
 
 //DEPS com.ongres.scram:scram-client:3.4
-//DEPS io.vertx:vertx-pg-client:${vertx.version:5.2.3}
-//DEPS io.vertx:vertx-mysql-client:${vertx.version:5.2.3}
-//DEPS io.vertx:vertx-db2-client:${vertx.version:5.2.3}
-//DEPS org.hibernate.reactive:hibernate-reactive-core:${hibernate-reactive.version:5.1.0.CR3}
+//DEPS io.vertx:vertx-pg-client:${vertx.version:5.2.4}
+//DEPS io.vertx:vertx-mysql-client:${vertx.version:5.2.4}
+//DEPS io.vertx:vertx-db2-client:${vertx.version:5.2.4}
+//DEPS org.hibernate.reactive:hibernate-reactive-core:${hibernate-reactive.version:5.1.0.CR4}
 //DEPS org.slf4j:slf4j-simple:2.0.18
 //DESCRIPTION Allow authentication to PostgreSQL using SCRAM:
 

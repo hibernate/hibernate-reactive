@@ -5,14 +5,14 @@
  */
 
 ///usr/bin/env jbang "$0" "$@" ; exit $?
-//DEPS io.vertx:vertx-pg-client:${vertx.version:5.2.3}
+//DEPS io.vertx:vertx-pg-client:${vertx.version:5.2.4}
 //DEPS com.ongres.scram:scram-client:3.4
-//DEPS io.vertx:vertx-db2-client:${vertx.version:5.2.3}
-//DEPS io.vertx:vertx-mysql-client:${vertx.version:5.2.3}
-//DEPS io.vertx:vertx-oracle-client:${vertx.version:5.2.3}
-//DEPS io.vertx:vertx-mssql-client:${vertx.version:5.2.3}
-//DEPS io.vertx:vertx-unit:${vertx.version:5.2.3}
-//DEPS org.hibernate.reactive:hibernate-reactive-core:${hibernate-reactive.version:5.1.0.CR3}
+//DEPS io.vertx:vertx-db2-client:${vertx.version:5.2.4}
+//DEPS io.vertx:vertx-mysql-client:${vertx.version:5.2.4}
+//DEPS io.vertx:vertx-oracle-client:${vertx.version:5.2.4}
+//DEPS io.vertx:vertx-mssql-client:${vertx.version:5.2.4}
+//DEPS io.vertx:vertx-unit:${vertx.version:5.2.4}
+//DEPS org.hibernate.reactive:hibernate-reactive-core:${hibernate-reactive.version:5.1.0.CR4}
 //DEPS org.assertj:assertj-core:3.27.7
 //DEPS junit:junit:4.13.2
 //DEPS org.testcontainers:testcontainers-postgresql:2.0.5
