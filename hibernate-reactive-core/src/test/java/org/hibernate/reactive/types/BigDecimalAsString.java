@@ -10,7 +10,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
-import java.util.Objects;
 
 import org.hibernate.type.descriptor.WrapperOptions;
 import org.hibernate.usertype.UserType;
@@ -29,12 +28,14 @@ public class BigDecimalAsString implements UserType<BigDecimal> {
 
 	@Override
 	public boolean equals(BigDecimal x, BigDecimal y) {
-		return Objects.equals( x, y );
+		// Compare the values, not the scales: 1.0 and 1.00 are equal
+		return x == null ? y == null : y != null && x.compareTo( y ) == 0;
 	}
 
 	@Override
 	public int hashCode(BigDecimal x) {
-		return Objects.hashCode( x );
+		// Consistent with equals(): 1.0 and 1.00 have the same hash code
+		return x == null ? 0 : x.stripTrailingZeros().hashCode();
 	}
 
 	@Override
