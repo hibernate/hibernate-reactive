@@ -1798,7 +1798,6 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 	private class NaturalIdLoadAccessImpl<T> {
 		private final ReactiveEntityPersister entityPersister;
 		private final EntityMappingType entityDescriptor;
-		private boolean synchronizationEnabled = true;
 
 		private NaturalIdLoadAccessImpl(LoadAccessContext context, ReactiveEntityPersister entityPersister, EntityMappingType entityDescriptor) {
 			this.entityPersister = entityPersister;
@@ -1841,11 +1840,6 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 		}
 
 		protected void performAnyNeededCrossReferenceSynchronizations() {
-			if ( !synchronizationEnabled ) {
-				// synchronization (this process) was disabled
-				return;
-			}
-
 			final NaturalIdMapping naturalIdMapping = entityDescriptor.getNaturalIdMapping();
 			if ( !naturalIdMapping.isMutable() ) {
 				// only mutable natural-ids need this processing

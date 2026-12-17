@@ -40,11 +40,11 @@ public class ReactiveEntityBatchLoaderArrayParam<T> extends ReactiveSingleIdEnti
 
 	private final int domainBatchSize;
 
-	private BasicEntityIdentifierMapping identifierMapping;
-	private JdbcMapping arrayJdbcMapping;
-	private JdbcParameter jdbcParameter;
-	private SelectStatement sqlAst;
-	private JdbcSelect jdbcSelectOperation;
+	private final BasicEntityIdentifierMapping identifierMapping;
+	private final JdbcMapping arrayJdbcMapping;
+	private final JdbcParameter jdbcParameter;
+	private final SelectStatement sqlAst;
+	private final JdbcSelect jdbcSelectOperation;
 
 	public ReactiveEntityBatchLoaderArrayParam(
 			int domainBatchSize,

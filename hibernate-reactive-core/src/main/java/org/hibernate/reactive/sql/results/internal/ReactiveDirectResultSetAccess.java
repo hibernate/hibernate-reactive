@@ -27,8 +27,8 @@ public class ReactiveDirectResultSetAccess extends DirectResultSetAccess impleme
 
 	private static final Log LOG = LoggerFactory.make( Log.class, MethodHandles.lookup() );
 
-	private PreparedStatement resultSetSource;
-	private ResultSet resultSet;
+	private final PreparedStatement resultSetSource;
+	private final ResultSet resultSet;
 
 	public ReactiveDirectResultSetAccess(
 			SharedSessionContractImplementor persistenceContext,
