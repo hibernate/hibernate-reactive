@@ -72,8 +72,6 @@ abstract class AbstractReactiveSaveEventListener<C> {
 	 * @param entityName The name of the entity being saved.
 	 * @param context Generally cascade-specific information.
 	 * @param source The session which is the source of this save event.
-	 *
-	 * @return The id used to save the entity.
 	 */
 	protected CompletionStage<Void> reactiveSaveWithRequestedId(
 			Object entity,
@@ -103,9 +101,6 @@ abstract class AbstractReactiveSaveEventListener<C> {
 	 * access to the identifier immediately after execution of this method (if
 	 * not, post-insert style id generators may be postponed if we are outside
 	 * a transaction).
-	 *
-	 * @return The id used to save the entity; may be null depending on the
-	 * type of id generator used and the requiresImmediateIdAccess value
 	 */
 	protected CompletionStage<Void> reactiveSaveWithGeneratedId(
 			Object entity,
@@ -200,9 +195,6 @@ abstract class AbstractReactiveSaveEventListener<C> {
 	 * access to the identifier immediately after execution of this method (if
 	 * not, post-insert style id generators may be postponed if we are outside
 	 * a transaction).
-	 *
-	 * @return The id used to save the entity; may be null depending on the
-	 * type of id generator used and the requiresImmediateIdAccess value
 	 */
 	protected CompletionStage<Void> reactivePerformSave(
 			Object entity,
@@ -290,9 +282,6 @@ abstract class AbstractReactiveSaveEventListener<C> {
 	 * @param source The session which is the source of the current event.
 	 * @param requiresImmediateIdAccess Is access to the identifier required immediately
 	 * after the completion of the save?  persist(), for example, does not require this...
-	 *
-	 * @return The id used to save the entity; may be null depending on the
-	 * type of id generator used and the requiresImmediateIdAccess value
 	 */
 	protected CompletionStage<Void> reactivePerformSaveOrReplicate(
 			Object entity,
@@ -345,7 +334,7 @@ abstract class AbstractReactiveSaveEventListener<C> {
 					) )
 				.thenCompose( insert -> cascadeAfterSave( source, persister, entity, context )
 					.thenAccept( unused -> {
-						handleGeneratedId( useIdentityColumn, id, insert );
+						handleGeneratedId( useIdentityColumn, insert );
 						final EntityEntry newEntry = persistenceContext.getEntry( entity );
 						if ( newEntry != original ) {
 							final EntityEntryExtraState extraState = newEntry.getExtraState( EntityEntryExtraState.class );
@@ -357,19 +346,14 @@ abstract class AbstractReactiveSaveEventListener<C> {
 				);
 	}
 
-	private static Object handleGeneratedId(boolean useIdentityColumn, Object id, AbstractEntityInsertAction insert) {
+	private static void handleGeneratedId(boolean useIdentityColumn, AbstractEntityInsertAction insert) {
 		if ( useIdentityColumn && insert.isEarlyInsert() ) {
-			if ( insert instanceof EntityIdentityInsertAction identityInsert ) {
-				final Object generatedId = identityInsert.getGeneratedId();
-				insert.handleNaturalIdPostSaveNotifications( generatedId );
-				return generatedId;
+			if ( !( insert instanceof EntityIdentityInsertAction identityInsert ) ) {
+				throw new IllegalStateException(
+						"Insert should be using an identity column, but action is of unexpected type: " + insert.getClass()
+								.getName() );
 			}
-			throw new IllegalStateException(
-					"Insert should be using an identity column, but action is of unexpected type: " + insert.getClass()
-							.getName() );
-		}
-		else {
-			return id;
+			insert.handleNaturalIdPostSaveNotifications( identityInsert.getGeneratedId() );
 		}
 	}
 
