@@ -791,18 +791,14 @@ public class ReactiveActionQueue {
 		}
 	}
 
-	@SuppressWarnings("SimplifiableConditionalExpression")
 	public boolean hasAfterTransactionActions() {
-		return isTransactionCoordinatorShared ?
-				false :
-				afterTransactionProcesses != null && afterTransactionProcesses.hasActions();
+		return !isTransactionCoordinatorShared
+				&& afterTransactionProcesses != null && afterTransactionProcesses.hasActions();
 	}
 
-	@SuppressWarnings("SimplifiableConditionalExpression")
 	public boolean hasBeforeTransactionActions() {
-		return isTransactionCoordinatorShared ?
-				false :
-				beforeTransactionProcesses != null && beforeTransactionProcesses.hasActions();
+		return !isTransactionCoordinatorShared
+				&& beforeTransactionProcesses != null && beforeTransactionProcesses.hasActions();
 	}
 
 	public boolean hasAnyQueuedActions() {

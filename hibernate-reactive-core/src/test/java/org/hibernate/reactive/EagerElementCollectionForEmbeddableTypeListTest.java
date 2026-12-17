@@ -10,7 +10,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletionStage;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -629,7 +628,7 @@ public class EagerElementCollectionForEmbeddableTypeListTest extends BaseReactiv
 		assertNotNull( person );
 		assertNotNull( person.getPhones() );
 		List<String> personPhones = person.getPhones()
-				.stream().map( Phone::getNumber ).collect( Collectors.toList() );
+				.stream().map( Phone::getNumber ).toList();
 
 		assertThat( personPhones ).containsExactlyInAnyOrder( phones );
 	}

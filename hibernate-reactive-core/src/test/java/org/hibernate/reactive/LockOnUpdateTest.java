@@ -61,7 +61,7 @@ public class LockOnUpdateTest extends BaseReactiveTest {
 						)
 						.chain( () -> getMutinySessionFactory().withSession( session -> session
 								.find( Record.class, secondRecord.name ) ) )
-						.invoke( (record) -> assertTrue( record.text.contains( "updated" ) ) )
+						.invoke( record -> assertTrue( record.text.contains( "updated" ) ) )
 		);
 	}
 

@@ -51,7 +51,7 @@ public class DynamicUpdateTest extends BaseReactiveTest {
 						)
 						.chain( () -> getMutinySessionFactory()
 								.withSession( session -> session.find( Record.class, record.id )
-										.invoke( (result) -> {
+										.invoke( result -> {
 											assertNotNull( result );
 											assertEquals( "edited text", result.text );
 										} )

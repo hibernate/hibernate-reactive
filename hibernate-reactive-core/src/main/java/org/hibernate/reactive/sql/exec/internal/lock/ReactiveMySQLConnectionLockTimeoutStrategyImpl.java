@@ -71,7 +71,7 @@ public class ReactiveMySQLConnectionLockTimeoutStrategyImpl implements ReactiveC
 			SessionFactoryImplementor factory) {
 		return LockHelper.setLockTimeout(
 				timeout,
-				(t) -> {
+				t -> {
 					// see https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html#sysvar_innodb_lock_wait_timeout
 					final int milliseconds = timeout.milliseconds();
 					if ( milliseconds == SKIP_LOCKED_MILLI ) {
