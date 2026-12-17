@@ -38,8 +38,8 @@ public class IdentifierGeneration {
 	}
 
 	public static Object castToIdentifierType(Object generatedId, EntityPersister persister) {
-		return generatedId instanceof Long
-				? castLongIdToIdentifierType( (Long) generatedId, persister )
+		return generatedId instanceof Long longId
+				? castLongIdToIdentifierType( longId, persister )
 				: generatedId;
 	}
 

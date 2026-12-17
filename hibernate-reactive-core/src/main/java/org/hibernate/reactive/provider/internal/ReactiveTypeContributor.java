@@ -141,9 +141,9 @@ public class ReactiveTypeContributor implements TypeContributor {
 				protected void doBind(PreparedStatement st, X value, int index, WrapperOptions options)
 						throws SQLException {
 					final Timestamp timestamp = javaType.unwrap( value, Timestamp.class, options );
-					if ( value instanceof Calendar ) {
+					if ( value instanceof Calendar calendar ) {
 						( (PreparedStatementAdaptor) st )
-								.setTimestamp( index, timestamp, (Calendar) value, ZonedDateTime::toLocalDateTime );
+								.setTimestamp( index, timestamp, calendar, ZonedDateTime::toLocalDateTime );
 					}
 					else if ( options.getJdbcTimeZone() != null ) {
 						( (PreparedStatementAdaptor) st )
@@ -163,9 +163,9 @@ public class ReactiveTypeContributor implements TypeContributor {
 				protected void doBind(CallableStatement st, X value, String name, WrapperOptions options)
 						throws SQLException {
 					final Timestamp timestamp = javaType.unwrap( value, Timestamp.class, options );
-					if ( value instanceof Calendar ) {
+					if ( value instanceof Calendar calendar ) {
 						( (PreparedStatementAdaptor) st )
-								.setTimestamp( name, timestamp, (Calendar) value, ZonedDateTime::toLocalDateTime );
+								.setTimestamp( name, timestamp, calendar, ZonedDateTime::toLocalDateTime );
 					}
 					else if ( options.getJdbcTimeZone() != null ) {
 						( (PreparedStatementAdaptor) st )

@@ -109,8 +109,8 @@ public class ReactiveEmbeddedIdentifierMappingImpl extends AbstractCompositeIden
 	@Override
 	public Fetchable getFetchable(int position) {
 		Fetchable fetchable = delegate.getFetchable( position );
-		if ( fetchable instanceof ToOneAttributeMapping ) {
-			return new ReactiveToOneAttributeMapping( (ToOneAttributeMapping) fetchable );
+		if ( fetchable instanceof ToOneAttributeMapping toOne ) {
+			return new ReactiveToOneAttributeMapping( toOne );
 		}
 		return fetchable;
 	}

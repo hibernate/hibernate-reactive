@@ -831,11 +831,11 @@ public class ResultSetAdaptor implements ResultSet {
 		if ( value == null ) {
 			return null;
 		}
-		if ( value instanceof String ) {
-			return BlobProxy.generateProxy( ( (String) value ).getBytes() );
+		if ( value instanceof String string ) {
+			return BlobProxy.generateProxy( string.getBytes() );
 		}
-		if ( value instanceof byte[] ) {
-			return BlobProxy.generateProxy( (byte[]) value );
+		if ( value instanceof byte[] bytes ) {
+			return BlobProxy.generateProxy( bytes );
 		}
 		return BlobProxy.generateProxy( getBuffer.apply( row ).getBytes() );
 	}

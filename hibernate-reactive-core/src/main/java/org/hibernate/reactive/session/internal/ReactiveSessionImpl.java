@@ -1023,8 +1023,8 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 					if ( e instanceof MappingException ) {
 						throw getExceptionConverter().convert( new IllegalArgumentException( e.getMessage() ) );
 					}
-					else if ( e instanceof RuntimeException ) {
-						throw getExceptionConverter().convert( (RuntimeException) e );
+					else if ( e instanceof RuntimeException re ) {
+						throw getExceptionConverter().convert( re );
 					}
 					return returnNullorRethrow( e );
 				} );
@@ -1073,8 +1073,8 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 					if ( e instanceof MappingException ) {
 						throw getExceptionConverter().convert( new IllegalArgumentException( e.getMessage() ) );
 					}
-					else if ( e instanceof RuntimeException ) {
-						throw getExceptionConverter().convert( (RuntimeException) e );
+					else if ( e instanceof RuntimeException re ) {
+						throw getExceptionConverter().convert( re );
 					}
 					return returnNullorRethrow( e );
 				} );
@@ -1091,8 +1091,8 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 					if ( e instanceof MappingException ) {
 						throw getExceptionConverter().convert( new IllegalArgumentException( e.getMessage() ) );
 					}
-					else if ( e instanceof RuntimeException ) {
-						throw getExceptionConverter().convert( (RuntimeException) e );
+					else if ( e instanceof RuntimeException re ) {
+						throw getExceptionConverter().convert( re );
 					}
 					return returnNullorRethrow( e );
 				} );
@@ -1256,9 +1256,9 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 		if ( e instanceof MappingException ) {
 			return getExceptionConverter().convert( new IllegalArgumentException( e.getMessage(), e ) );
 		}
-		if ( e instanceof RuntimeException ) {
+		if ( e instanceof RuntimeException re ) {
 			//including HibernateException
-			return getExceptionConverter().convert( (RuntimeException) e );
+			return getExceptionConverter().convert( re );
 		}
 		return e;
 	}
@@ -1338,8 +1338,8 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 					delayedAfterCompletion();
 
 					if ( e instanceof CompletionException ) {
-						if ( e.getCause() instanceof RuntimeException ) {
-							e = getExceptionConverter().convert( (RuntimeException) e.getCause() );
+						if ( e.getCause() instanceof RuntimeException re ) {
+							e = getExceptionConverter().convert( re );
 						}
 					}
 					return returnNullorRethrow( e );
@@ -1371,14 +1371,14 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 				.handle( (v, e) -> {
 					delayedAfterCompletion();
 
-					if ( e instanceof RuntimeException ) {
+					if ( e instanceof RuntimeException re ) {
 						if ( !getSessionFactory().getSessionFactoryOptions().isJpaBootstrap() ) {
 							if ( e instanceof HibernateException ) {
 								return rethrow( e );
 							}
 						}
 						//including HibernateException
-						throw getExceptionConverter().convert( (RuntimeException) e );
+						throw getExceptionConverter().convert( re );
 					}
 					return returnNullorRethrow( e );
 				} );
@@ -1392,8 +1392,8 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 				.handle( (v, e) -> {
 					delayedAfterCompletion();
 
-					if ( e instanceof RuntimeException ) {
-						throw getExceptionConverter().convert( (RuntimeException) e );
+					if ( e instanceof RuntimeException re ) {
+						throw getExceptionConverter().convert( re );
 					}
 					return returnNullorRethrow( e );
 				} );
@@ -1424,8 +1424,8 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 				.handle( (v, e) -> {
 					delayedAfterCompletion();
 
-					if ( e instanceof RuntimeException ) {
-						throw getExceptionConverter().convert( (RuntimeException) e );
+					if ( e instanceof RuntimeException re ) {
+						throw getExceptionConverter().convert( re );
 					}
 					return returnNullorRethrow( e );
 				} );
@@ -1505,20 +1505,20 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 					e
 			) ) );
 		}
-		if ( e instanceof JDBCException ) {
+		if ( e instanceof JDBCException jdbcException ) {
 			// I don't think this is ever going to happen in Hibernate Reactive
 			if ( accessTransaction().isActive() && accessTransaction().getRollbackOnly() ) {
 				// Assume situation HHH-12472 running on WildFly
 				// Just log the exception and return null
-				LOG.jdbcExceptionThrownWithTransactionRolledBack( (JDBCException) e );
+				LOG.jdbcExceptionThrownWithTransactionRolledBack( jdbcException );
 				return nullFuture();
 			}
 			else {
-				return failedFuture( getExceptionConverter().convert( (JDBCException) e, lockOptions ) );
+				return failedFuture( getExceptionConverter().convert( jdbcException, lockOptions ) );
 			}
 		}
-		if ( e instanceof RuntimeException ) {
-			return failedFuture( getExceptionConverter().convert( (RuntimeException) e, lockOptions ) );
+		if ( e instanceof RuntimeException re ) {
+			return failedFuture( getExceptionConverter().convert( re, lockOptions ) );
 		}
 
 		return handler.getResultAsCompletionStage();

@@ -47,8 +47,8 @@ public class ReactiveEntityFetchJoinedImpl extends EntityFetchJoinedImpl {
 		if ( fetch instanceof ReactiveEmbeddableFetchImpl ) {
 			return fetch;
 		}
-		if ( fetch instanceof EmbeddableFetchImpl ) {
-			return new ReactiveEmbeddableFetchImpl( (EmbeddableFetchImpl) fetch );
+		if ( fetch instanceof EmbeddableFetchImpl embeddableFetch ) {
+			return new ReactiveEmbeddableFetchImpl( embeddableFetch );
 		}
 		return fetch;
 	}
@@ -74,8 +74,8 @@ public class ReactiveEntityFetchJoinedImpl extends EntityFetchJoinedImpl {
 				resultVariable,
 				creationState
 		);
-		if ( fetch instanceof NonAggregatedIdentifierMappingFetch ) {
-			return new ReactiveNonAggregatedIdentifierMappingFetch( (NonAggregatedIdentifierMappingFetch) fetch );
+		if ( fetch instanceof NonAggregatedIdentifierMappingFetch nonAggregatedFetch ) {
+			return new ReactiveNonAggregatedIdentifierMappingFetch( nonAggregatedFetch );
 		}
 		return fetch;
 	}

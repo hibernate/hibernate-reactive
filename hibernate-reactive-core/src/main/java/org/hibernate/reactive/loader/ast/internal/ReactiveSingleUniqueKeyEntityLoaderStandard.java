@@ -51,8 +51,8 @@ public class ReactiveSingleUniqueKeyEntityLoaderStandard<T> implements ReactiveS
 			EntityMappingType entityDescriptor,
 			SingularAttributeMapping uniqueKeyAttribute) {
 		this.entityDescriptor = entityDescriptor;
-		this.uniqueKeyAttribute = uniqueKeyAttribute instanceof ToOneAttributeMapping
-				? ( (ToOneAttributeMapping) uniqueKeyAttribute ).getForeignKeyDescriptor()
+		this.uniqueKeyAttribute = uniqueKeyAttribute instanceof ToOneAttributeMapping toOne
+				? toOne.getForeignKeyDescriptor()
 				: uniqueKeyAttribute;
 	}
 

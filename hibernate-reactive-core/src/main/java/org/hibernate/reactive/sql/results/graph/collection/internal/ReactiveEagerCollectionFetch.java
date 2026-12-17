@@ -44,8 +44,8 @@ public class ReactiveEagerCollectionFetch extends EagerCollectionFetch {
 				resultVariable,
 				creationState
 		);
-		if ( fetch instanceof EntityFetchJoinedImpl ) {
-			return new ReactiveEntityFetchJoinedImpl( (EntityFetchJoinedImpl) fetch );
+		if ( fetch instanceof EntityFetchJoinedImpl entityFetch ) {
+			return new ReactiveEntityFetchJoinedImpl( entityFetch );
 		}
 		return fetch;
 	}

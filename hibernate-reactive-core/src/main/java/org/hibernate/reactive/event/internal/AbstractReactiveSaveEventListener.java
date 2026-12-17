@@ -359,8 +359,8 @@ abstract class AbstractReactiveSaveEventListener<C> {
 
 	private static Object handleGeneratedId(boolean useIdentityColumn, Object id, AbstractEntityInsertAction insert) {
 		if ( useIdentityColumn && insert.isEarlyInsert() ) {
-			if ( insert instanceof EntityIdentityInsertAction ) {
-				final Object generatedId = ( (EntityIdentityInsertAction) insert ).getGeneratedId();
+			if ( insert instanceof EntityIdentityInsertAction identityInsert ) {
+				final Object generatedId = identityInsert.getGeneratedId();
 				insert.handleNaturalIdPostSaveNotifications( generatedId );
 				return generatedId;
 			}

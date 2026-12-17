@@ -810,8 +810,8 @@ public class ReactiveActionQueue {
 	}
 
 	public void unScheduleDeletion(EntityEntry entry, Object rescuedEntity) {
-		if ( rescuedEntity instanceof HibernateProxy ) {
-			LazyInitializer initializer = ( (HibernateProxy) rescuedEntity ).getHibernateLazyInitializer();
+		if ( rescuedEntity instanceof HibernateProxy proxy ) {
+			LazyInitializer initializer = proxy.getHibernateLazyInitializer();
 			if ( !initializer.isUninitialized() ) {
 				rescuedEntity = initializer.getImplementation( session.getSharedContract() );
 			}

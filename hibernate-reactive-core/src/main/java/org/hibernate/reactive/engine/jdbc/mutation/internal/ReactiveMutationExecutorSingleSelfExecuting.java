@@ -47,8 +47,8 @@ public class ReactiveMutationExecutorSingleSelfExecuting extends MutationExecuto
 			ValuesAnalysis valuesAnalysis,
 			TableInclusionChecker inclusionChecker,
 			SharedSessionContractImplementor session) {
-		if ( inclusionChecker.include( operation.getTableDetails() ) && operation instanceof ReactiveSelfExecutingUpdateOperation ) {
-			return ( (ReactiveSelfExecutingUpdateOperation) operation )
+		if ( inclusionChecker.include( operation.getTableDetails() ) && operation instanceof ReactiveSelfExecutingUpdateOperation selfExecutingOperation ) {
+			return selfExecutingOperation
 					.performReactiveMutation( getJdbcValueBindings(), valuesAnalysis, session );
 		}
 		return voidFuture();

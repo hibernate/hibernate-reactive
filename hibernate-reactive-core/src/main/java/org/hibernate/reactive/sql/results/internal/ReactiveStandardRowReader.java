@@ -150,8 +150,8 @@ public class ReactiveStandardRowReader<R> implements ReactiveRowReader<R> {
 		return loop( 0, assemblerCount, i -> {
 			final DomainResultAssembler<?> assembler = resultAssemblers[i];
 			LOADING_LOGGER.debugf( "Calling top-level assembler (%s / %s) : %s", i, assemblerCount, assembler );
-			if ( assembler instanceof ReactiveDomainResultsAssembler ) {
-				return ( (ReactiveDomainResultsAssembler) assembler )
+			if ( assembler instanceof ReactiveDomainResultsAssembler reactiveAssembler ) {
+				return reactiveAssembler
 						.reactiveAssemble( rowProcessingState, options )
 						.thenAccept( obj -> resultRow[i] = (boolean) obj );
 			}
@@ -171,8 +171,8 @@ public class ReactiveStandardRowReader<R> implements ReactiveRowReader<R> {
 		return loop( 0, assemblerCount, i -> {
 			final DomainResultAssembler<?> assembler = resultAssemblers[i];
 			LOADING_LOGGER.debugf( "Calling top-level assembler (%s / %s) : %s", i, assemblerCount, assembler );
-			if ( assembler instanceof ReactiveDomainResultsAssembler ) {
-				return ( (ReactiveDomainResultsAssembler) assembler )
+			if ( assembler instanceof ReactiveDomainResultsAssembler reactiveAssembler ) {
+				return reactiveAssembler
 						.reactiveAssemble( rowProcessingState, options )
 						.thenAccept( obj -> resultRow[i] = (byte) obj );
 			}
@@ -192,8 +192,8 @@ public class ReactiveStandardRowReader<R> implements ReactiveRowReader<R> {
 		return loop( 0, assemblerCount, i -> {
 			final DomainResultAssembler<?> assembler = resultAssemblers[i];
 			LOADING_LOGGER.debugf( "Calling top-level assembler (%s / %s) : %s", i, assemblerCount, assembler );
-			if ( assembler instanceof ReactiveDomainResultsAssembler ) {
-				return ( (ReactiveDomainResultsAssembler) assembler )
+			if ( assembler instanceof ReactiveDomainResultsAssembler reactiveAssembler ) {
+				return reactiveAssembler
 						.reactiveAssemble( rowProcessingState, options )
 						.thenAccept( obj -> resultRow[i] = (char) obj );
 			}
@@ -213,8 +213,8 @@ public class ReactiveStandardRowReader<R> implements ReactiveRowReader<R> {
 		return loop( 0, assemblerCount, i -> {
 			final DomainResultAssembler<?> assembler = resultAssemblers[i];
 			LOADING_LOGGER.debugf( "Calling top-level assembler (%s / %s) : %s", i, assemblerCount, assembler );
-			if ( assembler instanceof ReactiveDomainResultsAssembler ) {
-				return ( (ReactiveDomainResultsAssembler) assembler )
+			if ( assembler instanceof ReactiveDomainResultsAssembler reactiveAssembler ) {
+				return reactiveAssembler
 						.reactiveAssemble( rowProcessingState, options )
 						.thenAccept( obj -> resultRow[i] = (short) obj );
 			}
@@ -234,8 +234,8 @@ public class ReactiveStandardRowReader<R> implements ReactiveRowReader<R> {
 		return loop( 0, assemblerCount, i -> {
 			final DomainResultAssembler<?> assembler = resultAssemblers[i];
 			LOADING_LOGGER.debugf( "Calling top-level assembler (%s / %s) : %s", i, assemblerCount, assembler );
-			if ( assembler instanceof ReactiveDomainResultsAssembler ) {
-				return ( (ReactiveDomainResultsAssembler) assembler )
+			if ( assembler instanceof ReactiveDomainResultsAssembler reactiveAssembler ) {
+				return reactiveAssembler
 						.reactiveAssemble( rowProcessingState, options )
 						.thenAccept( obj -> resultRow[i] = (int) obj );
 			}
@@ -255,8 +255,8 @@ public class ReactiveStandardRowReader<R> implements ReactiveRowReader<R> {
 		return loop( 0, assemblerCount, i -> {
 			final DomainResultAssembler<?> assembler = resultAssemblers[i];
 			LOADING_LOGGER.debugf( "Calling top-level assembler (%s / %s) : %s", i, assemblerCount, assembler );
-			if ( assembler instanceof ReactiveDomainResultsAssembler ) {
-				return ( (ReactiveDomainResultsAssembler) assembler )
+			if ( assembler instanceof ReactiveDomainResultsAssembler reactiveAssembler ) {
+				return reactiveAssembler
 						.reactiveAssemble( rowProcessingState, options )
 						.thenAccept( obj -> resultRow[i] = (long) obj );
 			}
@@ -276,8 +276,8 @@ public class ReactiveStandardRowReader<R> implements ReactiveRowReader<R> {
 		return loop( 0, assemblerCount, i -> {
 			final DomainResultAssembler<?> assembler = resultAssemblers[i];
 			LOADING_LOGGER.debugf( "Calling top-level assembler (%s / %s) : %s", i, assemblerCount, assembler );
-			if ( assembler instanceof ReactiveDomainResultsAssembler ) {
-				return ( (ReactiveDomainResultsAssembler) assembler )
+			if ( assembler instanceof ReactiveDomainResultsAssembler reactiveAssembler ) {
+				return reactiveAssembler
 						.reactiveAssemble( rowProcessingState, options )
 						.thenAccept( obj -> resultRow[i] = (float) obj );
 			}
@@ -297,8 +297,8 @@ public class ReactiveStandardRowReader<R> implements ReactiveRowReader<R> {
 		return loop( 0, assemblerCount, i -> {
 			final DomainResultAssembler<?> assembler = resultAssemblers[i];
 			LOADING_LOGGER.debugf( "Calling top-level assembler (%s / %s) : %s", i, assemblerCount, assembler );
-			if ( assembler instanceof ReactiveDomainResultsAssembler ) {
-				return ( (ReactiveDomainResultsAssembler) assembler )
+			if ( assembler instanceof ReactiveDomainResultsAssembler reactiveAssembler ) {
+				return reactiveAssembler
 						.reactiveAssemble( rowProcessingState, options )
 						.thenAccept( obj -> resultRow[i] = (double) obj );
 			}
@@ -318,8 +318,8 @@ public class ReactiveStandardRowReader<R> implements ReactiveRowReader<R> {
 		return loop( 0, assemblerCount, i -> {
 			final DomainResultAssembler<?> assembler = resultAssemblers[i];
 			LOADING_LOGGER.debugf( "Calling top-level assembler (%s / %s) : %s", i, assemblerCount, assembler );
-			if ( assembler instanceof ReactiveDomainResultsAssembler ) {
-				return ( (ReactiveDomainResultsAssembler) assembler )
+			if ( assembler instanceof ReactiveDomainResultsAssembler reactiveAssembler ) {
+				return reactiveAssembler
 						.reactiveAssemble( rowProcessingState, options )
 						.thenAccept( obj -> resultRow[i] = obj );
 			}
@@ -368,8 +368,8 @@ public class ReactiveStandardRowReader<R> implements ReactiveRowReader<R> {
 	}
 
 	private CompletionStage<Void> resolveKey(Initializer<InitializerData> initializer, InitializerData initializerData) {
-		if ( initializer instanceof ReactiveInitializer ) {
-			return ( (ReactiveInitializer) initializer ).reactiveResolveKey( initializerData );
+		if ( initializer instanceof ReactiveInitializer reactiveInitializer ) {
+			return reactiveInitializer.reactiveResolveKey( initializerData );
 		}
 		initializer.resolveKey( initializerData );
 		return voidFuture();
@@ -377,8 +377,8 @@ public class ReactiveStandardRowReader<R> implements ReactiveRowReader<R> {
 
 	private CompletionStage<Void> resolveInstance(Initializer<InitializerData> initializer, InitializerData initializerData) {
 		if ( initializerData.getState() == Initializer.State.KEY_RESOLVED ) {
-			if ( initializer instanceof ReactiveInitializer ) {
-				return ( (ReactiveInitializer) initializer ).reactiveResolveInstance( initializerData );
+			if ( initializer instanceof ReactiveInitializer reactiveInitializer ) {
+				return reactiveInitializer.reactiveResolveInstance( initializerData );
 			}
 			initializer.resolveInstance( initializerData );
 		}
@@ -387,8 +387,8 @@ public class ReactiveStandardRowReader<R> implements ReactiveRowReader<R> {
 
 	private CompletionStage<Void> initializeInstance(Initializer<InitializerData> initializer, InitializerData initializerData) {
 		if ( initializerData.getState() == Initializer.State.RESOLVED ) {
-			if ( initializer instanceof ReactiveInitializer ) {
-				return ( (ReactiveInitializer) initializer ).reactiveInitializeInstance( initializerData );
+			if ( initializer instanceof ReactiveInitializer reactiveInitializer ) {
+				return reactiveInitializer.reactiveInitializeInstance( initializerData );
 			}
 			initializer.initializeInstance( initializerData );
 		}

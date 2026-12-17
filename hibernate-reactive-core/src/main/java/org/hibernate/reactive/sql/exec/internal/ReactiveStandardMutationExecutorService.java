@@ -55,8 +55,8 @@ public class ReactiveStandardMutationExecutorService implements MutationExecutor
 
 		if ( operationGroup.getNumberOfOperations() == 1 ) {
 			final MutationOperation singleOperation = operationGroup.getSingleOperation();
-			if ( singleOperation instanceof SelfExecutingUpdateOperation ) {
-				return new ReactiveMutationExecutorSingleSelfExecuting( (SelfExecutingUpdateOperation) singleOperation, session );
+			if ( singleOperation instanceof SelfExecutingUpdateOperation selfExecutingOperation ) {
+				return new ReactiveMutationExecutorSingleSelfExecuting( selfExecutingOperation, session );
 			}
 
 			final PreparableMutationOperation jdbcOperation = (PreparableMutationOperation) singleOperation;
