@@ -21,7 +21,7 @@ public abstract class ReactiveSingleIdEntityLoaderSupport<T> implements Reactive
 
 	private DatabaseSnapshotExecutor databaseSnapshotExecutor;
 
-	public ReactiveSingleIdEntityLoaderSupport(EntityMappingType entityDescriptor, LoadQueryInfluencers influencers) {
+	protected ReactiveSingleIdEntityLoaderSupport(EntityMappingType entityDescriptor, LoadQueryInfluencers influencers) {
 		this.entityDescriptor = entityDescriptor;
 		this.sessionFactory = influencers.getSessionFactory();
 	}

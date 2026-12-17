@@ -31,7 +31,7 @@ public abstract class AbstractReactiveInformationSchemaBasedExtractorImpl extend
 
 	private static final Log LOG = LoggerFactory.make( Log.class, MethodHandles.lookup() );
 
-	public AbstractReactiveInformationSchemaBasedExtractorImpl(ExtractionContext extractionContext) {
+	protected AbstractReactiveInformationSchemaBasedExtractorImpl(ExtractionContext extractionContext) {
 		super( extractionContext );
 	}
 

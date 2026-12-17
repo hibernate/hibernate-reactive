@@ -17,7 +17,7 @@ import java.util.concurrent.CompletionStage;
 public abstract class ReactiveAbstractMultiTableMutationQueryPlan<S extends SqmDmlStatement<?>, F>
 		extends AbstractMultiTableMutationQueryPlan<S, F> implements ReactiveNonSelectQueryPlan {
 
-	public ReactiveAbstractMultiTableMutationQueryPlan(
+	protected ReactiveAbstractMultiTableMutationQueryPlan(
 			S statement,
 			DomainParameterXref domainParameterXref,
 			F strategy) {

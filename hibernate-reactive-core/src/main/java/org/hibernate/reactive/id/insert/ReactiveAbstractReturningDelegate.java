@@ -40,7 +40,7 @@ public abstract class ReactiveAbstractReturningDelegate extends AbstractReturnin
 	private final List<ColumnReference> generatedColumns;
 	private final List<Class<?>> generatedValueTypes;
 
-	public ReactiveAbstractReturningDelegate(
+	protected ReactiveAbstractReturningDelegate(
 			EntityPersister persister,
 			EventType timing,
 			boolean supportsArbitraryValues,
