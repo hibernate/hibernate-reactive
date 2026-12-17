@@ -67,7 +67,7 @@ public class JoinedSubclassInheritanceWithManyToOneTest extends BaseReactiveTest
 	@Entity(name = "Item")
 	@Table(name = "item")
 	@Inheritance(strategy = InheritanceType.JOINED)
-	public static abstract class Item {
+	public abstract static class Item {
 
 		@Id
 		@GeneratedValue
@@ -90,7 +90,7 @@ public class JoinedSubclassInheritanceWithManyToOneTest extends BaseReactiveTest
 	@Entity(name = "ItemInstance")
 	@Table(name = "iteminstance")
 	@Inheritance(strategy = InheritanceType.JOINED)
-	public static abstract class ItemInstance {
+	public abstract static class ItemInstance {
 
 		@Id
 		@GeneratedValue

@@ -178,7 +178,7 @@ import static org.hibernate.reactive.util.internal.CompletionStages.voidFuture;
 public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession, EventSource {
 	private static final Log LOG = LoggerFactory.make( Log.class, MethodHandles.lookup() );
 
-	private transient final ReactiveActionQueue reactiveActionQueue = new ReactiveActionQueue( this );
+	private final transient ReactiveActionQueue reactiveActionQueue = new ReactiveActionQueue( this );
 	private ReactiveConnection reactiveConnection;
 	private final Thread associatedWorkThread;
 	private PersistenceContext reactivePersistenceContext;

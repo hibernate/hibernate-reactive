@@ -51,7 +51,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 public class TemporaryIdTableStrategyTest extends BaseReactiveTest {
 	private static SqlStatementTracker sqlStatementTracker;
 
-	final static Dialect[] dialect = new Dialect[1];
+	static final Dialect[] dialect = new Dialect[1];
 
 	@Override
 	protected Collection<Class<?>> annotatedEntities() {
