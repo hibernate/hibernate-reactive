@@ -212,7 +212,8 @@ public class ResultSetAdaptor implements ResultSet {
 	@Override
 	public String getString(int columnIndex) {
 		String string = row.getString( columnIndex - 1 );
-		return ( wasNull = string == null ) ? null : string;
+		wasNull = string == null;
+		return string;
 	}
 
 	@Override
@@ -293,19 +294,22 @@ public class ResultSetAdaptor implements ResultSet {
 	@Override
 	public Date getDate(int columnIndex) {
 		LocalDate localDate = row.getLocalDate( columnIndex - 1 );
-		return ( wasNull = localDate == null ) ? null : Date.valueOf( localDate );
+		wasNull = localDate == null;
+		return wasNull ? null : Date.valueOf( localDate );
 	}
 
 	@Override
 	public Time getTime(int columnIndex) {
 		LocalTime localTime = row.getLocalTime( columnIndex - 1 );
-		return ( wasNull = localTime == null ) ? null : Time.valueOf( localTime );
+		wasNull = localTime == null;
+		return wasNull ? null : Time.valueOf( localTime );
 	}
 
 	@Override
 	public Time getTime(int columnIndex, Calendar cal) {
 		LocalTime localTime = row.getLocalTime( columnIndex - 1 );
-		return ( wasNull = localTime == null ) ? null : toTime( localTime, cal );
+		wasNull = localTime == null;
+		return wasNull ? null : toTime( localTime, cal );
 	}
 
 
@@ -430,7 +434,8 @@ public class ResultSetAdaptor implements ResultSet {
 	@Override
 	public Date getDate(String columnLabel) {
 		LocalDate localDate = row.getLocalDate( columnLabel );
-		return ( wasNull = localDate == null ) ? null : Date.valueOf( localDate );
+		wasNull = localDate == null;
+		return wasNull ? null : Date.valueOf( localDate );
 	}
 
 	// Like a JDBC driver, interpret the time of day in the time zone of the calendar
@@ -444,25 +449,29 @@ public class ResultSetAdaptor implements ResultSet {
 	@Override
 	public Time getTime(String columnLabel) {
 		LocalTime localTime = row.getLocalTime( columnLabel );
-		return ( wasNull = localTime == null ) ? null : Time.valueOf( localTime );
+		wasNull = localTime == null;
+		return wasNull ? null : Time.valueOf( localTime );
 	}
 
 	@Override
 	public Time getTime(String columnLabel, Calendar cal) {
 		LocalTime localTime = row.getLocalTime( columnLabel );
-		return ( wasNull = localTime == null ) ? null : toTime( localTime, cal );
+		wasNull = localTime == null;
+		return wasNull ? null : toTime( localTime, cal );
 	}
 
 	@Override
 	public Timestamp getTimestamp(String columnLabel) {
 		LocalDateTime rawValue = row.getLocalDateTime( columnLabel );
-		return ( wasNull = rawValue == null ) ? null : Timestamp.valueOf( rawValue );
+		wasNull = rawValue == null;
+		return wasNull ? null : Timestamp.valueOf( rawValue );
 	}
 
 	@Override
 	public Timestamp getTimestamp(String columnLabel, Calendar cal) {
 		LocalDateTime localDateTime = row.getLocalDateTime( columnLabel );
-		return ( wasNull = localDateTime == null ) ? null : toTimestamp( localDateTime, cal );
+		wasNull = localDateTime == null;
+		return wasNull ? null : toTimestamp( localDateTime, cal );
 	}
 
 	private static Timestamp toTimestamp(LocalDateTime localDateTime, Calendar cal) {
@@ -484,10 +493,12 @@ public class ResultSetAdaptor implements ResultSet {
 		int index = columnIndex - 1;
 		if ( isJavaTimeType( type ) ) {
 			T object = getJavaTimeValue( type, index );
-			return ( wasNull = object == null ) ? null : object;
+			wasNull = object == null;
+			return object;
 		}
 		T object = row.get( type, index );
-		return ( wasNull = object == null ) ? null : object;
+		wasNull = object == null;
+		return object;
 	}
 
 	@Override
@@ -495,10 +506,12 @@ public class ResultSetAdaptor implements ResultSet {
 		int index = row.getColumnIndex( columnLabel );
 		if ( isJavaTimeType( type ) ) {
 			T object = getJavaTimeValue( type, index );
-			return ( wasNull = object == null ) ? null : object;
+			wasNull = object == null;
+			return object;
 		}
 		T object = row.get( type, index );
-		return ( wasNull = object == null ) ? null : object;
+		wasNull = object == null;
+		return object;
 	}
 
 	private static boolean isJavaTimeType(Class<?> type) {
@@ -556,13 +569,15 @@ public class ResultSetAdaptor implements ResultSet {
 	@Override
 	public Object getObject(int columnIndex) {
 		Object object = row.getValue( columnIndex - 1 );
-		return ( wasNull = object == null ) ? null : object;
+		wasNull = object == null;
+		return object;
 	}
 
 	@Override
 	public Object getObject(String columnLabel) {
 		Object object = row.getValue( columnLabel );
-		return ( wasNull = object == null ) ? null : object;
+		wasNull = object == null;
+		return object;
 	}
 
 	@Override
@@ -582,13 +597,15 @@ public class ResultSetAdaptor implements ResultSet {
 	@Override
 	public BigDecimal getBigDecimal(int columnIndex) {
 		BigDecimal decimal = row.getBigDecimal( columnIndex - 1 );
-		return ( wasNull = decimal == null ) ? null : decimal;
+		wasNull = decimal == null;
+		return decimal;
 	}
 
 	@Override
 	public BigDecimal getBigDecimal(String columnLabel) {
 		BigDecimal decimal = row.getBigDecimal( columnLabel );
-		return ( wasNull = decimal == null ) ? null : decimal;
+		wasNull = decimal == null;
+		return decimal;
 	}
 
 	@Override
@@ -863,13 +880,15 @@ public class ResultSetAdaptor implements ResultSet {
 	@Override
 	public Timestamp getTimestamp(int columnIndex) {
 		LocalDateTime localDateTime = row.getLocalDateTime( columnIndex - 1 );
-		return ( wasNull = localDateTime == null ) ? null : Timestamp.valueOf( localDateTime );
+		wasNull = localDateTime == null;
+		return wasNull ? null : Timestamp.valueOf( localDateTime );
 	}
 
 	@Override
 	public Timestamp getTimestamp(int columnIndex, Calendar cal) {
 		LocalDateTime localDateTime = row.getLocalDateTime( columnIndex - 1 );
-		return ( wasNull = localDateTime == null ) ? null : toTimestamp( localDateTime, cal );
+		wasNull = localDateTime == null;
+		return wasNull ? null : toTimestamp( localDateTime, cal );
 	}
 
 	@Override
