@@ -259,10 +259,8 @@ public class DefaultReactiveLoadEventListener implements LoadEventListener, Reac
 					return voidFuture();
 				}
 			}
-			else if ( idMapping instanceof NonAggregatedIdentifierMapping ) {
-				if ( idClass.isInstance( event.getEntityId() ) ) {
-					return voidFuture();
-				}
+			else if ( idMapping instanceof NonAggregatedIdentifierMapping && idClass.isInstance( event.getEntityId() ) ) {
+				return voidFuture();
 			}
 		}
 		throw new TypeMismatchException( "Provided id of the wrong type for class " + persister.getEntityName()

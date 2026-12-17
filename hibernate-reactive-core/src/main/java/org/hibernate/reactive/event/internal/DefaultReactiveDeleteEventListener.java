@@ -121,33 +121,31 @@ public class DefaultReactiveDeleteEventListener
 	private boolean optimizeUnloadedDelete(DeleteEvent event) {
 		final Object object = event.getObject();
 		final LazyInitializer lazyInitializer = HibernateProxy.extractLazyInitializer( object );
-		if ( lazyInitializer != null ) {
-			if ( lazyInitializer.isUninitialized() ) {
-				final EventSource source = event.getSession();
-				final EntityPersister persister = source.getFactory().getMappingMetamodel()
-						.findEntityDescriptor( lazyInitializer.getEntityName() );
-				final Object id = lazyInitializer.getIdentifier();
-				final EntityKey key = source.generateEntityKey( id, persister );
-				final PersistenceContext persistenceContext = source.getPersistenceContextInternal();
-				if ( !persistenceContext.containsEntity( key )
-						&& canBeDeletedWithoutLoading( source, persister ) ) {
-					// optimization for deleting certain entities without loading them
-					persistenceContext.reassociateProxy( object, id );
-					if ( !persistenceContext.containsDeletedUnloadedEntityKey( key ) ) {
-						persistenceContext.registerDeletedUnloadedEntityKey( key );
+		if ( lazyInitializer != null && lazyInitializer.isUninitialized() ) {
+			final EventSource source = event.getSession();
+			final EntityPersister persister = source.getFactory().getMappingMetamodel()
+					.findEntityDescriptor( lazyInitializer.getEntityName() );
+			final Object id = lazyInitializer.getIdentifier();
+			final EntityKey key = source.generateEntityKey( id, persister );
+			final PersistenceContext persistenceContext = source.getPersistenceContextInternal();
+			if ( !persistenceContext.containsEntity( key )
+					&& canBeDeletedWithoutLoading( source, persister ) ) {
+				// optimization for deleting certain entities without loading them
+				persistenceContext.reassociateProxy( object, id );
+				if ( !persistenceContext.containsDeletedUnloadedEntityKey( key ) ) {
+					persistenceContext.registerDeletedUnloadedEntityKey( key );
 
-						if ( persister.hasOwnedCollections() ) {
-							// we're deleting an unloaded proxy with collections
-							for ( Type type : persister.getPropertyTypes() ) {
-								deleteOwnedCollections( type, id, source );
-							}
+					if ( persister.hasOwnedCollections() ) {
+						// we're deleting an unloaded proxy with collections
+						for ( Type type : persister.getPropertyTypes() ) {
+							deleteOwnedCollections( type, id, source );
 						}
-
-						( (ReactiveSession) source ).getReactiveActionQueue()
-								.addAction( new ReactiveEntityDeleteAction( id, persister, source ) );
 					}
-					return true;
+
+					( (ReactiveSession) source ).getReactiveActionQueue()
+							.addAction( new ReactiveEntityDeleteAction( id, persister, source ) );
 				}
+				return true;
 			}
 		}
 		return false;

@@ -302,25 +302,17 @@ public abstract class BaseReactiveTest {
 		if ( closable instanceof ReactiveConnection reactiveConnection) {
 			return reactiveConnection.close();
 		}
-		if ( closable instanceof Mutiny.Session mutiny ) {
-			if ( mutiny.isOpen() ) {
-				return mutiny.close().subscribeAsCompletionStage();
-			}
+		if ( closable instanceof Mutiny.Session mutiny && mutiny.isOpen() ) {
+			return mutiny.close().subscribeAsCompletionStage();
 		}
-		if ( closable instanceof Stage.Session stage ) {
-			if ( stage.isOpen() ) {
-				return stage.close();
-			}
+		if ( closable instanceof Stage.Session stage && stage.isOpen() ) {
+			return stage.close();
 		}
-		if ( closable instanceof Mutiny.StatelessSession mutiny ) {
-			if ( mutiny.isOpen() ) {
-				return mutiny.close().subscribeAsCompletionStage();
-			}
+		if ( closable instanceof Mutiny.StatelessSession mutiny && mutiny.isOpen() ) {
+			return mutiny.close().subscribeAsCompletionStage();
 		}
-		if ( closable instanceof Stage.StatelessSession stage ) {
-			if ( stage.isOpen() ) {
-				return stage.close();
-			}
+		if ( closable instanceof Stage.StatelessSession stage && stage.isOpen() ) {
+			return stage.close();
 		}
 		return voidFuture();
 	}

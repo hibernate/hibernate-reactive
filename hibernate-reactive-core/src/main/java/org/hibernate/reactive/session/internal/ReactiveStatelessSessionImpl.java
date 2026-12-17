@@ -409,10 +409,8 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 	}
 
 	private CompletionStage<?> reactiveInsert(Object entity, Object[] state, ReactiveEntityPersister persister) {
-		if ( persister.isVersioned() ) {
-			if ( seedVersion( entity, state, persister, this ) ) {
-				persister.setValues( entity, state );
-			}
+		if ( persister.isVersioned() && seedVersion( entity, state, persister, this ) ) {
+			persister.setValues( entity, state );
 		}
 		final Generator generator = persister.getGenerator();
 		if ( generator.generatedBeforeExecution( entity, this ) ) {
@@ -1077,10 +1075,8 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 			final SqmSelectStatement<R> selectStatement = (SqmSelectStatement<R>) criteriaQuery;
 			if ( ! ( selectStatement.getQueryPart() instanceof SqmQueryGroup ) ) {
 				final SqmQuerySpec<R> querySpec = selectStatement.getQuerySpec();
-				if ( querySpec.getSelectClause().getSelections().isEmpty() ) {
-					if ( querySpec.getFromClause().getRoots().size() == 1 ) {
-						querySpec.getSelectClause().setSelection( querySpec.getFromClause().getRoots().get(0) );
-					}
+				if ( querySpec.getSelectClause().getSelections().isEmpty() && querySpec.getFromClause().getRoots().size() == 1 ) {
+					querySpec.getSelectClause().setSelection( querySpec.getFromClause().getRoots().get(0) );
 				}
 			}
 
