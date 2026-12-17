@@ -144,8 +144,6 @@ public class DefaultSqlClientPoolConfiguration implements SqlClientPoolConfigura
 				else if ( scheme.contains( "sqlserver" ) ) {
 					// SQL Server separates parameters in the url with a semicolon (';')
 					// Ex: jdbc:sqlserver://<server>:<port>;<database>=AdventureWorks;user=<user>;password=<password>
-					String query = uri.getQuery();
-					String rawQuery = uri.getRawQuery();
 					String s = uri.toString();
 					int queryIndex = s.indexOf( ';' ) + 1;
 					if ( queryIndex > 0 ) {

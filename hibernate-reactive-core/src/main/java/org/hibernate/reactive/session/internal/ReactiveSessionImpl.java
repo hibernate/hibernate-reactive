@@ -1440,10 +1440,6 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 		return new ReactiveIdentifierLoadAccessImpl<>( this, requireEntityPersister( entityClass ) );
 	}
 
-	private <T> ReactiveIdentifierLoadAccessImpl<T> reactiveById(String entityName) {
-		return new ReactiveIdentifierLoadAccessImpl<>( this, requireEntityPersister( entityName ) );
-	}
-
 	@Override
 	public <T> CompletionStage<T> reactiveFind(
 			Class<T> entityClass,
@@ -1800,25 +1796,17 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 	}
 
 	private class NaturalIdLoadAccessImpl<T> {
-		private final LoadAccessContext context;
 		private final ReactiveEntityPersister entityPersister;
 		private final EntityMappingType entityDescriptor;
-		private LockOptions lockOptions;
 		private boolean synchronizationEnabled = true;
 
 		private NaturalIdLoadAccessImpl(LoadAccessContext context, ReactiveEntityPersister entityPersister, EntityMappingType entityDescriptor) {
-			this.context = context;
 			this.entityPersister = entityPersister;
 			this.entityDescriptor = entityDescriptor;
 
 			if ( !entityPersister.hasNaturalIdentifier() ) {
 				throw LOG.entityDidNotDefinedNaturalId( entityPersister.getEntityName() );
 			}
-		}
-
-		public NaturalIdLoadAccessImpl<T> with(LockOptions lockOptions) {
-			this.lockOptions = lockOptions;
-			return this;
 		}
 
 		/**

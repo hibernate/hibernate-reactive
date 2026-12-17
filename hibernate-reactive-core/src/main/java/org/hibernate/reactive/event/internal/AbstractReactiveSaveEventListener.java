@@ -345,7 +345,7 @@ abstract class AbstractReactiveSaveEventListener<C> {
 					) )
 				.thenCompose( insert -> cascadeAfterSave( source, persister, entity, context )
 					.thenAccept( unused -> {
-						final Object finalId = handleGeneratedId( useIdentityColumn, id, insert );
+						handleGeneratedId( useIdentityColumn, id, insert );
 						final EntityEntry newEntry = persistenceContext.getEntry( entity );
 						if ( newEntry != original ) {
 							final EntityEntryExtraState extraState = newEntry.getExtraState( EntityEntryExtraState.class );

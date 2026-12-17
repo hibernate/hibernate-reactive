@@ -4,8 +4,6 @@
  */
 package org.hibernate.reactive.query.sqm.mutation.internal.temptable;
 
-import java.lang.invoke.MethodHandles;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.UUID;
@@ -24,8 +22,6 @@ import org.hibernate.query.sqm.mutation.internal.temptable.ExecuteWithTemporaryT
 import org.hibernate.query.sqm.mutation.spi.AfterUseAction;
 import org.hibernate.query.sqm.mutation.spi.BeforeUseAction;
 import org.hibernate.reactive.adaptor.internal.PreparedStatementAdaptor;
-import org.hibernate.reactive.logging.internal.Log;
-import org.hibernate.reactive.logging.internal.LoggerFactory;
 import org.hibernate.reactive.pool.ReactiveConnection;
 import org.hibernate.reactive.query.sqm.mutation.internal.temptable.ReactiveTemporaryTableHelper.TemporaryTableCreationWork;
 import org.hibernate.reactive.session.ReactiveConnectionSupplier;
@@ -45,8 +41,6 @@ import static org.hibernate.reactive.util.internal.CompletionStages.voidFuture;
  * @see org.hibernate.query.sqm.mutation.internal.temptable.ExecuteWithTemporaryTableHelper
  */
 public final class ReactiveExecuteWithTemporaryTableHelper {
-
-	private static final Log LOG = LoggerFactory.make( Log.class, MethodHandles.lookup() );
 
 	private ReactiveExecuteWithTemporaryTableHelper() {
 	}
@@ -155,8 +149,5 @@ public final class ReactiveExecuteWithTemporaryTableHelper {
 				.TemporaryTableDropWork( temporaryTable, factory )
 				.reactiveExecute( ( (ReactiveConnectionSupplier) executionContext.getSession() ).getReactiveConnection() )
 				.thenCompose( CompletionStages::voidFuture );
-	}
-
-	private static void doNothing(Integer integer, PreparedStatement preparedStatement) {
 	}
 }

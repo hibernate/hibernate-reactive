@@ -18,11 +18,9 @@ import org.hibernate.query.named.spi.NamedQueryMemento;
 public class ReactiveCollectionLoaderNamedQuery implements ReactiveCollectionLoader {
 
 	private final CollectionPersister persister;
-	private final NamedQueryMemento namedQueryMemento;
 
 	public ReactiveCollectionLoaderNamedQuery(CollectionPersister persister, NamedQueryMemento namedQueryMemento) {
 		this.persister = persister;
-		this.namedQueryMemento = namedQueryMemento;
 	}
 
 	@Override

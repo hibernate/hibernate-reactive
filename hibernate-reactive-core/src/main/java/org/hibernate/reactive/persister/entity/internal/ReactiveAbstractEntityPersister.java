@@ -435,11 +435,6 @@ public interface ReactiveAbstractEntityPersister extends ReactiveEntityPersister
 		@SuppressWarnings("deprecation")
 		Set<String> initializedLazyAttributeNames = interceptor.getInitializedLazyAttributeNames();
 
-		// FIXME: How do I pass this to the query?
-		Object[] arguments = PreparedStatementAdaptor.bind(
-				statement -> getIdentifierType().nullSafeSet( statement, id, 1, session )
-		);
-
 		return reactiveGetSQLLazySelectLoadPlan( fetchGroup )
 				.load( id, session )
 				.thenCompose( values -> initLazyProperty(
