@@ -48,6 +48,7 @@ import java.util.function.Supplier;
 import static org.hibernate.reactive.session.internal.RollbackOnlyTransactions.clearMarkedForRollbackOnly;
 import static org.hibernate.reactive.session.internal.RollbackOnlyTransactions.commitFailure;
 import static org.hibernate.reactive.session.internal.RollbackOnlyTransactions.isMarkedForRollbackOnly;
+import static org.hibernate.reactive.session.internal.ReactiveSessionInternals.afterOperations;
 import static org.hibernate.reactive.session.internal.RollbackOnlyTransactions.rollbackOnCommit;
 import static org.hibernate.reactive.util.internal.CompletionStages.applyToAll;
 
@@ -571,16 +572,25 @@ public class MutinySessionImpl implements Mutiny.Session {
 		}
 
 		Uni<Void> begin() {
-			clearMarkedForRollbackOnly( delegate );
-			return Uni.createFrom().completionStage( delegate.getReactiveConnection().beginTransaction() );
+			return Uni.createFrom().completionStage( afterOperations( delegate.getSharedContract(), () -> {
+				clearMarkedForRollbackOnly( delegate );
+				return delegate.getReactiveConnection().beginTransaction();
+			} ) );
 		}
 
+		// After the operations that were started without waiting for them
 		Uni<Void> rollback() {
-			return Uni.createFrom().completionStage( delegate.getReactiveConnection().rollbackTransaction() );
+			return Uni.createFrom().completionStage( afterOperations(
+					delegate.getSharedContract(),
+					() -> delegate.getReactiveConnection().rollbackTransaction()
+			) );
 		}
 
 		Uni<Void> commit() {
-			return Uni.createFrom().completionStage( delegate.getReactiveConnection().commitTransaction() );
+			return Uni.createFrom().completionStage( afterOperations(
+					delegate.getSharedContract(),
+					() -> delegate.getReactiveConnection().commitTransaction()
+			) );
 		}
 
 		private Uni<Void> beforeCompletion() {

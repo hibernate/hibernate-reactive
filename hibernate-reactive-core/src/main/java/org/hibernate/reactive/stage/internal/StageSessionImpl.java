@@ -49,6 +49,7 @@ import java.util.function.Function;
 import static org.hibernate.reactive.session.internal.RollbackOnlyTransactions.clearMarkedForRollbackOnly;
 import static org.hibernate.reactive.session.internal.RollbackOnlyTransactions.commitFailure;
 import static org.hibernate.reactive.session.internal.RollbackOnlyTransactions.isMarkedForRollbackOnly;
+import static org.hibernate.reactive.session.internal.ReactiveSessionInternals.afterOperations;
 import static org.hibernate.reactive.session.internal.RollbackOnlyTransactions.rollbackOnCommit;
 import static org.hibernate.reactive.util.internal.CompletionStages.applyToAll;
 import static org.hibernate.reactive.util.internal.CompletionStages.failedFuture;
@@ -466,20 +467,25 @@ public class StageSessionImpl implements Stage.Session {
 		}
 
 		CompletionStage<Void> begin() {
-			clearMarkedForRollbackOnly( delegate );
-			return delegate.getReactiveConnection().beginTransaction();
+			return afterOperations( delegate.getSharedContract(), () -> {
+				clearMarkedForRollbackOnly( delegate );
+				return delegate.getReactiveConnection().beginTransaction();
+			} );
 		}
 
 		CompletionStage<Void> end() {
-			ReactiveActionQueue actionQueue = delegate.getReactiveActionQueue();
-			return actionQueue.beforeTransactionCompletion()
-					.thenApply( v -> {
-						checkRollbackOnly();
-						return delegate.getReactiveConnection();
-					} )
-					.thenCompose( c -> rollback ? c.rollbackTransaction() : c.commitTransaction() )
-					.thenCompose( v -> actionQueue.afterTransactionCompletion( !rollback ) )
-					.thenCompose( v -> failIfRolledBackOnly() );
+			// After the operations that were started without waiting for them
+			return afterOperations( delegate.getSharedContract(), () -> {
+				ReactiveActionQueue actionQueue = delegate.getReactiveActionQueue();
+				return actionQueue.beforeTransactionCompletion()
+						.thenApply( v -> {
+							checkRollbackOnly();
+							return delegate.getReactiveConnection();
+						} )
+						.thenCompose( c -> rollback ? c.rollbackTransaction() : c.commitTransaction() )
+						.thenCompose( v -> actionQueue.afterTransactionCompletion( !rollback ) )
+						.thenCompose( v -> failIfRolledBackOnly() );
+			} );
 		}
 
 		void checkRollbackOnly() {

@@ -298,6 +298,9 @@ public interface Log extends BasicLogger {
 	@Message(id = 90, value = "Live transaction detected while closing the connection: it will be roll backed")
 	IllegalStateException liveTransactionDetectedOnClose();
 
+	@Message(id = 94, value = "%1$s can't be called while an operation of the session is still running: call it after the operation has completed")
+	IllegalStateException operationStillRunning(String method);
+
 	@Message(id = 91, value = "Can't begin a new transaction as an active transaction is already associated to this connection")
 	IllegalStateException liveTransactionDetectedOnBeginTransaction();
 
