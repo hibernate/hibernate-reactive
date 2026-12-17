@@ -58,8 +58,8 @@ public class QueryTest extends BaseReactiveTest {
 		return List.of( Book.class, Author.class );
 	}
 
-	private final static BigDecimal PIE = BigDecimal.valueOf( 3.1416 );
-	private final static BigDecimal TAO = BigDecimal.valueOf( 6.2832 );
+	private static final BigDecimal PIE = BigDecimal.valueOf( 3.1416 );
+	private static final BigDecimal TAO = BigDecimal.valueOf( 6.2832 );
 
 	@Test
 	public void testBigDecimalAsParameter(VertxTestContext context) {

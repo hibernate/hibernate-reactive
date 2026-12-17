@@ -38,8 +38,8 @@ import static org.hibernate.reactive.containers.DatabaseConfiguration.DBType.POS
 @EnabledFor(POSTGRESQL)
 public class JsonQueryTest extends BaseReactiveTest {
 
-	private final static BigDecimal PIE = BigDecimal.valueOf( 3.1416 );
-	private final static BigDecimal TAO = BigDecimal.valueOf( 6.2832 );
+	private static final BigDecimal PIE = BigDecimal.valueOf( 3.1416 );
+	private static final BigDecimal TAO = BigDecimal.valueOf( 6.2832 );
 
 	final Book fakeHistory = new Book( 3, "Fake History", new JsonObject().put( "amount", PIE ), new Book.Author( "Jo", "Hedwig Teeuwisse" ) );
 	final Book theBookOfM = new Book( 5, "The Book of M", new JsonObject().put( "amount", TAO ), new Book.Author( "Peng", "Shepherd" ) );

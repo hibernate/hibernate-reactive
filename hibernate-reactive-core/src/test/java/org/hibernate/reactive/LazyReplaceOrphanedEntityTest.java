@@ -133,7 +133,7 @@ public class LazyReplaceOrphanedEntityTest extends BaseReactiveTest {
 	@Entity(name = "Schedule")
 	@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 	@DiscriminatorColumn(name = "schedule_type", discriminatorType = DiscriminatorType.STRING)
-	public static abstract class Schedule implements Serializable {
+	public abstract static class Schedule implements Serializable {
 		@Id
 		@Column(name = "id")
 		private String id = UUID.randomUUID().toString();

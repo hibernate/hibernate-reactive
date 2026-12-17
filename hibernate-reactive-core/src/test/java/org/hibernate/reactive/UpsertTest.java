@@ -38,7 +38,7 @@ public class UpsertTest extends BaseReactiveTest {
 	private static SqlStatementTracker sqlTracker;
 
 	// A condition to check that entities are persisted using a merge operator when the database actually supports it.
-	private final static Condition<String> IS_USING_MERGE = new Condition<>(
+	private static final Condition<String> IS_USING_MERGE = new Condition<>(
 			s -> s.toLowerCase().startsWith( "merge into" ),
 			"insertions or updates without using the merge operator"
 	);

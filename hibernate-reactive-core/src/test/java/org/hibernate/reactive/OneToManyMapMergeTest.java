@@ -27,11 +27,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Timeout(value = 2, timeUnit = MINUTES)
 public class OneToManyMapMergeTest extends BaseReactiveTest {
 
-	private final static Long USER_ID = 1L;
-	private final static Long ADMIN_ROLE_ID = 2L;
-	private final static Long USER_ROLE_ID = 3L;
-	private final static String UPDATED_FIRSTNAME = "UPDATED FIRSTNAME";
-	private final static String UPDATED_LASTNAME = "UPDATED LASTNAME";
+	private static final Long USER_ID = 1L;
+	private static final Long ADMIN_ROLE_ID = 2L;
+	private static final Long USER_ROLE_ID = 3L;
+	private static final String UPDATED_FIRSTNAME = "UPDATED FIRSTNAME";
+	private static final String UPDATED_LASTNAME = "UPDATED LASTNAME";
 
 	@Override
 	protected Collection<Class<?>> annotatedEntities() {

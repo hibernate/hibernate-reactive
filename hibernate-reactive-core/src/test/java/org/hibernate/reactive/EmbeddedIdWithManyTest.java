@@ -118,7 +118,7 @@ public class EmbeddedIdWithManyTest extends BaseReactiveTest {
 	}
 
 	@MappedSuperclass
-	public static abstract class Plant {
+	public abstract static class Plant {
 
 		@EmbeddedId
 		private Seed seed;

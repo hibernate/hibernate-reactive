@@ -24,8 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Timeout(value = 1, timeUnit = MINUTES)
 public class ManyToOneIdClassTest extends BaseReactiveTest {
 
-	private final static String USER_NAME = "user";
-	private final static String SUBSYSTEM_ID = "1";
+	private static final String USER_NAME = "user";
+	private static final String SUBSYSTEM_ID = "1";
 
 	@Override
 	protected Collection<Class<?>> annotatedEntities() {

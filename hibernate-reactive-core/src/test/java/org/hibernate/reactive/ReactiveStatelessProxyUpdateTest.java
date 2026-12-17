@@ -51,7 +51,7 @@ public class ReactiveStatelessProxyUpdateTest extends BaseReactiveTest {
 	 * Number of updates. On slower machines like CI this test will fail even with a slow number of entries.
 	 * On faster machines, it needs a lot more updates.
 	 */
-	private final static int UPDATES_NUM = 10;
+	private static final int UPDATES_NUM = 10;
 
 	@Override
 	protected Collection<Class<?>> annotatedEntities() {

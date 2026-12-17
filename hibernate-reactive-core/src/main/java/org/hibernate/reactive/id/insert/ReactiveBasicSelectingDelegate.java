@@ -36,7 +36,7 @@ public class ReactiveBasicSelectingDelegate extends AbstractSelectingDelegate im
 
 	private static final Log LOG = LoggerFactory.make( Log.class, MethodHandles.lookup() );
 
-	final private EntityPersister persister;
+	private final EntityPersister persister;
 
 	public ReactiveBasicSelectingDelegate(EntityPersister persister) {
 		super( persister, EventType.INSERT, false, false );

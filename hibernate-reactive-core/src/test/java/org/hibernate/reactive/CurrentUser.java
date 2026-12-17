@@ -53,7 +53,7 @@ public class CurrentUser {
 	@Retention(RetentionPolicy.RUNTIME)
 	public @interface LoggedUserStageAlways {}
 
-	public static abstract class AbstractLoggedUserGeneratorWithStage extends StageGenerator {
+	public abstract static class AbstractLoggedUserGeneratorWithStage extends StageGenerator {
 		@Override
 		public CompletionStage<Object> generate(Stage.Session session, Object owner, Object currentValue,
 												EventType eventType) {
@@ -87,7 +87,7 @@ public class CurrentUser {
 	@Retention(RetentionPolicy.RUNTIME)
 	public @interface LoggedUserMutinyAlways {}
 
-	public static abstract class AbstractLoggedUserGeneratorWithMutiny extends MutinyGenerator {
+	public abstract static class AbstractLoggedUserGeneratorWithMutiny extends MutinyGenerator {
 
 		@Override
 		public Uni<Object> generate(Mutiny.Session session, Object owner, Object currentValue, EventType eventType) {

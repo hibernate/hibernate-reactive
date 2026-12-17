@@ -156,7 +156,7 @@ public abstract class InsertOrderingReferenceSeveralDifferentSubclassBase extend
 	@Entity(name = "BaseEntity")
 	@DiscriminatorColumn(name = "TYPE")
 	@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-	public static abstract class BaseEntity {
+	public abstract static class BaseEntity {
 
 		@Id
 		@GeneratedValue
