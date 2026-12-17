@@ -45,6 +45,7 @@ public abstract class MutinySessionDelegator implements Mutiny.Session {
 		return delegate().find( entityClass, id );
 	}
 
+	@Override
 	public <T> Uni<T> find(Class<T> entityClass, Object id, LockModeType lockModeType) {
 		return delegate().find( entityClass, id, lockModeType );
 	}
@@ -61,30 +62,37 @@ public abstract class MutinySessionDelegator implements Mutiny.Session {
 		return delegate().find( entityClass, ids );
 	}
 
+	@Override
 	public <T> Uni<List<T>> findMultiple(Class<T> entityClass, List<?> ids) {
 		return delegate().findMultiple( entityClass, ids );
 	}
 
+	@Override
 	public <T> Uni<T> get(Class<T> entityClass, Object id) {
 		return delegate().get( entityClass, id );
 	}
 
+	@Override
 	public <T> Uni<List<T>> get(Class<T> entityClass, Object... ids) {
 		return delegate().get( entityClass, ids );
 	}
 
+	@Override
 	public <T> Uni<T> get(Class<T> entityClass, Object id, LockMode lockMode) {
 		return delegate().get( entityClass, id, lockMode );
 	}
 
+	@Override
 	public <T> Uni<T> get(Class<T> entityClass, Object id, LockModeType lockModeType) {
 		return delegate().get( entityClass, id, lockModeType );
 	}
 
+	@Override
 	public <T> Uni<T> get(EntityGraph<T> entityGraph, Object id) {
 		return delegate().get( entityGraph, id );
 	}
 
+	@Override
 	public <T> Uni<List<T>> getMultiple(Class<T> entityClass, List<?> ids) {
 		return delegate().getMultiple( entityClass, ids );
 	}
@@ -141,10 +149,12 @@ public abstract class MutinySessionDelegator implements Mutiny.Session {
 		return delegate().createSelectionQuery( queryString, resultType );
 	}
 
+	@Override
 	public Uni<Void> refresh(Object entity, LockModeType lockModeType) {
 		return delegate().refresh( entity, lockModeType );
 	}
 
+	@Override
 	public Uni<Void> lock(Object entity, LockModeType lockModeType) {
 		return delegate().lock( entity, lockModeType );
 	}
@@ -189,6 +199,7 @@ public abstract class MutinySessionDelegator implements Mutiny.Session {
 		return delegate().detach( entity );
 	}
 
+	@Override
 	public Mutiny.Session setCacheStoreMode(CacheStoreMode cacheStoreMode) {
 		return delegate().setCacheStoreMode( cacheStoreMode );
 	}
@@ -325,6 +336,7 @@ public abstract class MutinySessionDelegator implements Mutiny.Session {
 		return delegate().createQuery( criteriaQuery );
 	}
 
+	@Override
 	public Mutiny.Session setCacheRetrieveMode(CacheRetrieveMode cacheRetrieveMode) {
 		return delegate().setCacheRetrieveMode( cacheRetrieveMode );
 	}
@@ -398,6 +410,7 @@ public abstract class MutinySessionDelegator implements Mutiny.Session {
 		return delegate().createQuery( queryString );
 	}
 
+	@Override
 	public Mutiny.Session setFlushMode(FlushModeType flushModeType) {
 		return delegate().setFlushMode( flushModeType );
 	}

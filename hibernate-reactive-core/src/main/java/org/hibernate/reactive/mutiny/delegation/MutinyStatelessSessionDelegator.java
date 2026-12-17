@@ -33,6 +33,7 @@ public abstract class MutinyStatelessSessionDelegator implements Mutiny.Stateles
 
 	public abstract Mutiny.StatelessSession delegate();
 
+	@Override
 	public <T> Uni<T> get(Class<T> entityClass, Object id) {
 		return delegate().get( entityClass, id );
 	}
@@ -42,10 +43,12 @@ public abstract class MutinyStatelessSessionDelegator implements Mutiny.Stateles
 		return delegate().createQuery( queryString );
 	}
 
+	@Override
 	public <T> Uni<T> get(EntityGraph<T> entityGraph, Object id) {
 		return delegate().get( entityGraph, id );
 	}
 
+	@Override
 	public <T> Uni<List<T>> get(Class<T> entityClass, Object... ids) {
 		return delegate().get( entityClass, ids );
 	}
@@ -58,6 +61,7 @@ public abstract class MutinyStatelessSessionDelegator implements Mutiny.Stateles
 		return delegate().getIdentifier( entity );
 	}
 
+	@Override
 	public <T> Uni<T> get(Class<T> entityClass, Object id, LockMode lockMode) {
 		return delegate().get( entityClass, id, lockMode );
 	}
@@ -86,10 +90,12 @@ public abstract class MutinyStatelessSessionDelegator implements Mutiny.Stateles
 		return delegate().getEntityGraph( rootType, graphName );
 	}
 
+	@Override
 	public <T> Uni<T> get(Class<T> entityClass, Object id, LockModeType lockModeType) {
 		return delegate().get( entityClass, id, lockModeType );
 	}
 
+	@Override
 	public <T> Uni<List<T>> getMultiple(Class<T> entityClass, List<?> ids) {
 		return delegate().getMultiple( entityClass, ids );
 	}
@@ -106,6 +112,7 @@ public abstract class MutinyStatelessSessionDelegator implements Mutiny.Stateles
 		return delegate().find( entityClass, id, lockMode );
 	}
 
+	@Override
 	public <T> Uni<T> find(Class<T> entityClass, Object id, LockModeType lockModeType) {
 		return delegate().find( entityClass, id, lockModeType );
 	}
@@ -114,6 +121,7 @@ public abstract class MutinyStatelessSessionDelegator implements Mutiny.Stateles
 		return delegate().find( entityGraph, id );
 	}
 
+	@Override
 	public <T> Uni<List<T>> findMultiple(Class<T> entityClass, List<?> ids) {
 		return delegate().findMultiple( entityClass, ids );
 	}
@@ -138,6 +146,7 @@ public abstract class MutinyStatelessSessionDelegator implements Mutiny.Stateles
 		return delegate().delete( entity );
 	}
 
+	@Override
 	public Uni<Void> refresh(Object entity, LockModeType lockModeType) {
 		return delegate().refresh( entity, lockModeType );
 	}

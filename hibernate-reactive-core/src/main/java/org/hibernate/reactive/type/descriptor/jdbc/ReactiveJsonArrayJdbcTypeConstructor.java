@@ -19,6 +19,7 @@ import org.hibernate.type.spi.TypeConfiguration;
 public class ReactiveJsonArrayJdbcTypeConstructor implements JdbcTypeConstructor {
 	public static final ReactiveJsonArrayJdbcTypeConstructor INSTANCE = new ReactiveJsonArrayJdbcTypeConstructor();
 
+	@Override
 	public JdbcType resolveType(
 			TypeConfiguration typeConfiguration,
 			Dialect dialect,

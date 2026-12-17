@@ -50,6 +50,7 @@ import static org.hibernate.reactive.util.internal.CompletionStages.voidFuture;
 public class ReactiveFollowOnLockingAction extends FollowOnLockingAction implements ReactivePostAction {
 	public static final Log LOG = LoggerFactory.make( Log.class, MethodHandles.lookup() );
 
+	@Override
 	public void performPostAction(
 			StatementAccess jdbcStatementAccess,
 			Connection jdbcConnection,

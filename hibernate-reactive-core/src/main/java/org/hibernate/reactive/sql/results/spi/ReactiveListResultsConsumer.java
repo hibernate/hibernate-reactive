@@ -319,6 +319,7 @@ public class ReactiveListResultsConsumer<R> implements ReactiveResultsConsumer<L
 			super( resultJavaType );
 		}
 
+		@Override
 		public boolean addUnique(R result) {
 			if ( added.put( result, DUMP_VALUE ) == null ) {
 				super.add( result );
