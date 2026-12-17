@@ -644,16 +644,10 @@ public class MutinySessionImpl implements Mutiny.Session {
 	}
 
 	public <T> T unwrap(Class<T> clazz) {
-		if ( ReactiveConnectionSupplier.class.isAssignableFrom( clazz ) ) {
-			return clazz.cast( this.delegate );
-		}
-		else if ( ReactiveSession.class.isAssignableFrom( clazz ) ) {
-			return clazz.cast( this.delegate );
-		}
-		else if ( ReactiveQueryProducer.class.isAssignableFrom( clazz ) ) {
-			return clazz.cast( this.delegate );
-		}
-		else if ( ReactiveSharedSessionContractImplementor.class.isAssignableFrom( clazz ) ) {
+		if ( ReactiveConnectionSupplier.class.isAssignableFrom( clazz )
+				|| ReactiveSession.class.isAssignableFrom( clazz )
+				|| ReactiveQueryProducer.class.isAssignableFrom( clazz )
+				|| ReactiveSharedSessionContractImplementor.class.isAssignableFrom( clazz ) ) {
 			return clazz.cast( this.delegate );
 		}
 		throw new PersistenceException( "Cannot unwrap type " + clazz );
