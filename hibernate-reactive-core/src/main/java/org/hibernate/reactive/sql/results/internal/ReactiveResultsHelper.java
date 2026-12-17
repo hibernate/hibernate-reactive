@@ -15,6 +15,9 @@ import org.hibernate.sql.results.spi.RowTransformer;
  */
 public class ReactiveResultsHelper {
 
+	private ReactiveResultsHelper() {
+	}
+
 	public static <R> ReactiveRowReader<R> createRowReader(
 			SessionFactoryImplementor sessionFactory,
 			RowTransformer<R> rowTransformer,

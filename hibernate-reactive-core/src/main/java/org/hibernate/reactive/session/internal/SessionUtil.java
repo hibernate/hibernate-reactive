@@ -8,6 +8,9 @@ import org.hibernate.engine.spi.SharedSessionContractImplementor;
 
 public class SessionUtil {
 
+	private SessionUtil() {
+	}
+
 	public static void throwEntityNotFound(SharedSessionContractImplementor session, String entityName, Object identifier) {
 		session.getFactory().getEntityNotFoundDelegate().handleEntityNotFound( entityName, identifier );
 	}

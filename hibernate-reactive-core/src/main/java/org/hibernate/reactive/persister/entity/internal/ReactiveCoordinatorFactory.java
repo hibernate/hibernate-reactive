@@ -15,6 +15,9 @@ import org.hibernate.reactive.persister.state.internal.ReactiveStandardStateMana
 
 public final class ReactiveCoordinatorFactory {
 
+	private ReactiveCoordinatorFactory() {
+	}
+
 	public static ReactiveInsertCoordinatorStandard buildInsertCoordinator(EntityPersister entityPersister) {
 		return ReactiveStandardStateManagement.INSTANCE.createInsertCoordinator( entityPersister );
 	}

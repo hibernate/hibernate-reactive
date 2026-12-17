@@ -79,6 +79,9 @@ import static org.hibernate.sql.results.jdbc.spi.JdbcValuesSourceProcessingOptio
 public class ReactiveGeneratedValuesHelper {
 	private static final Log LOG = make( Log.class, lookup() );
 
+	private ReactiveGeneratedValuesHelper() {
+	}
+
 	/**
 	 * @see GeneratedValuesHelper#getGeneratedValuesDelegate(EntityPersister, EventType)
 	 */

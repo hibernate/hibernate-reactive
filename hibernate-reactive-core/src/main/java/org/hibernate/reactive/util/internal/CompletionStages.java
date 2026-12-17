@@ -26,7 +26,7 @@ import static org.hibernate.reactive.util.async.internal.AsyncIterator.fromItera
 import static org.hibernate.reactive.util.async.internal.AsyncIterator.range;
 import static org.hibernate.reactive.util.async.internal.AsyncTrampoline.asyncWhile;
 
-public class  CompletionStages {
+public class CompletionStages {
 
 	private static final Log LOG = LoggerFactory.make( Log.class, new LogCategory( "org.hibernate.reactive.errors" ), lookup() );
 
@@ -35,6 +35,9 @@ public class  CompletionStages {
 	private static final CompletionStage<Integer> ZERO = completedFuture( 0 );
 	private static final CompletionStage<Boolean> TRUE = completedFuture( true );
 	private static final CompletionStage<Boolean> FALSE = completedFuture( false );
+
+	private CompletionStages() {
+	}
 
 	private static <T> boolean alwaysTrue(T o, int index) {
 		return true;

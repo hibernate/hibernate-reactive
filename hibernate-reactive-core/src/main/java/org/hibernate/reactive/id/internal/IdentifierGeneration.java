@@ -22,6 +22,9 @@ public class IdentifierGeneration {
 
 	private static final Log LOG = LoggerFactory.make( Log.class, MethodHandles.lookup() );
 
+	private IdentifierGeneration() {
+	}
+
 	/**
 	 * Unwrap the {@link Generator} declared via {@link org.hibernate.annotations.GenericGenerator},
 	 * so that we can check its actual type.

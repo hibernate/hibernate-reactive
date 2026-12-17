@@ -20,6 +20,9 @@ import org.hibernate.reactive.session.ReactiveQueryProducer;
  */
 public final class ReactiveQueryExecutorLookup {
 
+	private ReactiveQueryExecutorLookup() {
+	}
+
 	/**
 	 * Extracts the ReactiveQueryExecutor from a Session.
 	 * @param session

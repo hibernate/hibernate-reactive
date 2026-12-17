@@ -49,6 +49,9 @@ import static org.hibernate.reactive.util.internal.CompletionStages.voidFuture;
 public class CollectionTypes {
 	private static final Log LOG = LoggerFactory.make( Log.class, MethodHandles.lookup() );
 
+	private CollectionTypes() {
+	}
+
 	/**
 	 * @see  org.hibernate.type.AbstractType#replace(Object, Object, SharedSessionContractImplementor, Object, Map, ForeignKeyDirection)
 	 */

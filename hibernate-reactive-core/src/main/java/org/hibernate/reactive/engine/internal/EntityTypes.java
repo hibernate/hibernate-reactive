@@ -50,6 +50,9 @@ import static org.hibernate.reactive.util.internal.CompletionStages.voidFuture;
  */
 public class EntityTypes {
 
+	private EntityTypes() {
+	}
+
 	/*
 	 * Replacement for {@link EntityType#resolve(Object, SharedSessionContractImplementor, Object)}
 	 */
