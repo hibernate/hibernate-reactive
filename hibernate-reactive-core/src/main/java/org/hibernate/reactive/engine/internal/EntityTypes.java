@@ -53,7 +53,7 @@ public class EntityTypes {
 	private EntityTypes() {
 	}
 
-	/*
+	/**
 	 * Replacement for {@link EntityType#resolve(Object, SharedSessionContractImplementor, Object)}
 	 */
 	public static CompletionStage<Object> resolve(EntityType entityType, Object idOrUniqueKey, Object owner, SharedSessionContractImplementor session) {
