@@ -11,20 +11,15 @@ import org.hibernate.query.sqm.internal.SqmJdbcExecutionContextAdapter;
 import org.hibernate.query.sqm.mutation.internal.cte.CteInsertHandler;
 import org.hibernate.query.sqm.tree.spi.insert.SqmInsertStatement;
 import org.hibernate.reactive.engine.spi.ReactiveSharedSessionContractImplementor;
-import org.hibernate.reactive.logging.internal.Log;
-import org.hibernate.reactive.logging.internal.LoggerFactory;
 import org.hibernate.reactive.query.sqm.mutation.internal.ReactiveHandler;
 import org.hibernate.reactive.sql.exec.internal.StandardReactiveSelectExecutor;
 import org.hibernate.reactive.sql.results.spi.ReactiveListResultsConsumer;
 import org.hibernate.sql.ast.spi.query.cte.CteTable;
 import org.hibernate.sql.exec.spi.JdbcParameterBindings;
 
-import java.lang.invoke.MethodHandles;
 import java.util.concurrent.CompletionStage;
 
 public class ReactiveCteInsertHandler extends CteInsertHandler implements ReactiveHandler {
-
-	private static final Log LOG = LoggerFactory.make( Log.class, MethodHandles.lookup() );
 
 	public ReactiveCteInsertHandler(
 			CteTable cteTable,

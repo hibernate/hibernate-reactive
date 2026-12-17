@@ -52,7 +52,6 @@ public class ReactiveMultiKeyLoadChunker<K> {
 	private final Bindable bindable;
 
 	private final JdbcParametersList jdbcParameters;
-	private final SelectStatement sqlAst;
 	private final JdbcSelect jdbcSelect;
 
 	public ReactiveMultiKeyLoadChunker(
@@ -66,7 +65,6 @@ public class ReactiveMultiKeyLoadChunker<K> {
 		this.keyColumnCount = keyColumnCount;
 		this.bindable = bindable;
 		this.jdbcParameters = jdbcParameters;
-		this.sqlAst = sqlAst;
 		this.jdbcSelect = jdbcSelect;
 	}
 

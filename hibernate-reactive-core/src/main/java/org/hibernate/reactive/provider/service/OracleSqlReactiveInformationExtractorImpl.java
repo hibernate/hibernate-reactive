@@ -101,10 +101,6 @@ public class OracleSqlReactiveInformationExtractorImpl extends AbstractReactiveI
 			String[] types,
 			ExtractionContext.ResultSetProcessor<T> processor
 	) throws SQLException {
-		final String catalogColumn = getDatabaseCatalogColumnName(
-				"table_catalog",
-				"table_schema"
-		);
 		final String schemaColumn = getDatabaseSchemaColumnName(
 				"table_catalog",
 				"table_schema"
@@ -161,10 +157,6 @@ public class OracleSqlReactiveInformationExtractorImpl extends AbstractReactiveI
 
 		final List<Object> parameterValues = new ArrayList<>();
 		final String catalogColumn = getDatabaseCatalogColumnName(
-				"table_catalog",
-				"table_schema"
-		);
-		final String schemaColumn = getDatabaseSchemaColumnName(
 				"table_catalog",
 				"table_schema"
 		);

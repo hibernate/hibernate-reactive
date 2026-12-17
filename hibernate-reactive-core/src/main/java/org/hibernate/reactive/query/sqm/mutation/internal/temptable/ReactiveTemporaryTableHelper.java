@@ -10,9 +10,6 @@ import java.util.function.Function;
 
 import org.hibernate.dialect.temptable.internal.TemporaryTable;
 import org.hibernate.dialect.temptable.spi.TemporaryTableExporter;
-import org.hibernate.engine.jdbc.internal.FormatStyle;
-import org.hibernate.engine.jdbc.spi.JdbcServices;
-import org.hibernate.engine.jdbc.spi.SqlStatementLogger;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.engine.spi.SharedSessionContractImplementor;
 import org.hibernate.reactive.adaptor.internal.PreparedStatementAdaptor;
@@ -89,7 +86,6 @@ public class ReactiveTemporaryTableHelper {
 	public static class TemporaryTableDropWork implements ReactiveWork {
 		private final TemporaryTable temporaryTable;
 		private final TemporaryTableExporter exporter;
-		private final SessionFactoryImplementor sessionFactory;
 
 		public TemporaryTableDropWork(
 				TemporaryTable temporaryTable,
@@ -107,7 +103,6 @@ public class ReactiveTemporaryTableHelper {
 				SessionFactoryImplementor sessionFactory) {
 			this.temporaryTable = temporaryTable;
 			this.exporter = exporter;
-			this.sessionFactory = sessionFactory;
 		}
 
 		@Override
@@ -176,10 +171,5 @@ public class ReactiveTemporaryTableHelper {
 				);
 			}
 		}
-	}
-
-	private static void logStatement(String sql, JdbcServices jdbcServices) {
-		final SqlStatementLogger statementLogger = jdbcServices.getSqlStatementLogger();
-		statementLogger.logStatement( sql, FormatStyle.BASIC.getFormatter() );
 	}
 }

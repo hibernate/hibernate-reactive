@@ -298,15 +298,6 @@ public class ReactiveSelectionQueryImpl<R> extends SelectionQueryImpl<R> impleme
 				.reactiveExecuteQuery( context, new ReactiveSingleResultConsumer<>() );
 	}
 
-	private CompletionStage<Long> reactiveExecuteCount(DomainQueryExecutionContext context) {
-		return ( (ReactiveSelectQueryPlan<Long>) buildConcreteQueryPlan(
-				getSqmStatement().createCountQuery(),
-				Long.class,
-				null,
-				getQueryOptions()
-		) ).reactiveExecuteQuery( context, new ReactiveSingleResultConsumer<>() );
-	}
-
 	@Override
 	public R getSingleResult() {
 		throw LOG.nonReactiveMethodCall( "getReactiveSingleResult" );
