@@ -14,6 +14,10 @@ import org.hibernate.dialect.lock.spi.ConnectionLockTimeoutStrategy;
  * Builder to create {@link ReactiveConnectionLockTimeoutStrategy} equivalents of {@link ConnectionLockTimeoutStrategy}
  */
 public class ReactiveConnectionLockTimeoutStrategyBuilder {
+
+	private ReactiveConnectionLockTimeoutStrategyBuilder() {
+	}
+
 	public static ReactiveConnectionLockTimeoutStrategy build(ConnectionLockTimeoutStrategy strategy) {
 		if ( strategy instanceof MySQLLockingSupport.ConnectionLockTimeoutStrategyImpl ) {
 			return ReactiveMySQLConnectionLockTimeoutStrategyImpl.INSTANCE;

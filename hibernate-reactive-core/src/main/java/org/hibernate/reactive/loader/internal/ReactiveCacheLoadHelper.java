@@ -23,6 +23,9 @@ import static org.hibernate.reactive.util.internal.CompletionStages.completedFut
  */
 public class ReactiveCacheLoadHelper {
 
+	private ReactiveCacheLoadHelper() {
+	}
+
 	public static CompletionStage<CacheLoadHelper.PersistenceContextEntry> loadFromSessionCache(
 			EntityKey keyToLoad,
 			LockOptions lockOptions,

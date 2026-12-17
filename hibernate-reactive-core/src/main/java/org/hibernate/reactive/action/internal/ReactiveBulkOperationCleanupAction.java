@@ -20,6 +20,9 @@ import org.hibernate.reactive.session.ReactiveSession;
  */
 public class ReactiveBulkOperationCleanupAction {
 
+	private ReactiveBulkOperationCleanupAction() {
+	}
+
 	/**
 	 * Schedules a bulk operation cleanup action for a DML statement.
 	 * This is the reactive equivalent of {@code BulkOperationCleanupAction.schedule()}.

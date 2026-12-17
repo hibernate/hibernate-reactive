@@ -47,6 +47,9 @@ import static org.hibernate.reactive.util.internal.CompletionStages.voidFuture;
  */
 public class ReactiveLoaderHelper {
 
+	private ReactiveLoaderHelper() {
+	}
+
 	/**
 	 * Creates a typed array, as opposed to a generic {@code Object[]} that holds the typed values
 	 *
