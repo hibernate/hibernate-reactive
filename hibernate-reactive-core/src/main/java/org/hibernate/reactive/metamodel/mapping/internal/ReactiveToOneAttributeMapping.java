@@ -7,7 +7,6 @@ package org.hibernate.reactive.metamodel.mapping.internal;
 import java.lang.invoke.MethodHandles;
 
 import org.hibernate.engine.FetchTiming;
-import org.hibernate.metamodel.mapping.AttributeMetadata;
 import org.hibernate.metamodel.mapping.ManagedMappingType;
 import org.hibernate.metamodel.mapping.internal.ToOneAttributeMapping;
 import org.hibernate.proxy.LazyInitializer;
@@ -74,29 +73,6 @@ public class ReactiveToOneAttributeMapping extends ToOneAttributeMapping {
 						keyResult, affectedByFilter, navigablePath, creationState
 				)
 		);
-	}
-
-	@Override
-	public EntityFetch generateFetch(
-			FetchParent fetchParent,
-			NavigablePath fetchablePath,
-			FetchTiming fetchTiming,
-			boolean selected,
-			String resultVariable,
-			DomainResultCreationState creationState) {
-		return super.generateFetch(
-				fetchParent,
-				fetchablePath,
-				fetchTiming,
-				selected,
-				resultVariable,
-				creationState
-		);
-	}
-
-	@Override
-	public AttributeMetadata getAttributeMetadata() {
-		return super.getAttributeMetadata();
 	}
 
 	@Override

@@ -100,11 +100,6 @@ public class ReactiveEntitySelectFetchInitializer<Data extends EntitySelectFetch
 	}
 
 	@Override
-	public void resolveInstance(RowProcessingState rowProcessingState) {
-		super.resolveInstance( rowProcessingState );
-	}
-
-	@Override
 	public void initializeInstance(EntitySelectFetchInitializerData data) {
 		throw LOG.nonReactiveMethodCall( "reactiveInitializeInstance" );
 	}
