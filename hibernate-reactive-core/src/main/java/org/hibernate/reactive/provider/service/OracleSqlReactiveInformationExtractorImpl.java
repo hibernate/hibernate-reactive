@@ -168,10 +168,12 @@ public class OracleSqlReactiveInformationExtractorImpl extends AbstractReactiveI
 		return getExtractionContext().getQueryResults( sb.toString(), parameterValues.toArray(), processor );
 	}
 
+	@Override
 	protected String getDatabaseSchemaColumnName(String catalogColumnName, String schemaColumnName ) {
 		return "sat.owner";
 	}
 
+	@Override
 	protected String getResultSetIsNullableLabel() {
 		return "nullable";
 	}

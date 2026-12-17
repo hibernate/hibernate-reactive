@@ -171,6 +171,7 @@ public class ReactiveRowProcessingState extends BaseExecutionContext implements 
 		jdbcValues.finishRowProcessing( this, wasAdded );
 	}
 
+	@Override
 	public QueryOptions getQueryOptions() {
 		return this.executionContext.getQueryOptions();
 	}

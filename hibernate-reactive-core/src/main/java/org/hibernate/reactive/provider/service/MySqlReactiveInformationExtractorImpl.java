@@ -48,10 +48,12 @@ public class MySqlReactiveInformationExtractorImpl extends AbstractReactiveInfor
 		}
 	}
 
+	@Override
 	protected String getDatabaseCatalogColumnName(String catalogColumnName, String schemaColumnName ) {
 		return schemaColumnName;
 	}
 
+	@Override
 	protected String getDatabaseSchemaColumnName(String catalogColumnName, String schemaColumnName ) {
 		return null;
 	}
