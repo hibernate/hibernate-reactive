@@ -555,11 +555,9 @@ public class ReactiveActionQueue {
 	 * @param success Was the transaction successful.
 	 */
 	public CompletionStage<Void> afterTransactionCompletion(boolean success) {
-		if ( !isTransactionCoordinatorShared ) {
-			// Execute completion actions only in transaction owner (aka parent session).
-			if ( afterTransactionProcesses != null ) {
-				return afterTransactionProcesses.afterTransactionCompletion( success );
-			}
+		// Execute completion actions only in transaction owner (aka parent session).
+		if ( !isTransactionCoordinatorShared && afterTransactionProcesses != null ) {
+			return afterTransactionProcesses.afterTransactionCompletion( success );
 		}
 		return voidFuture();
 	}
@@ -568,11 +566,9 @@ public class ReactiveActionQueue {
 	 * Execute any registered {@link org.hibernate.action.spi.BeforeTransactionCompletionProcess}
 	 */
 	public CompletionStage<Void> beforeTransactionCompletion() {
-		if ( !isTransactionCoordinatorShared ) {
-			// Execute completion actions only in transaction owner (aka parent session).
-			if ( beforeTransactionProcesses != null ) {
-				return beforeTransactionProcesses.beforeTransactionCompletion();
-			}
+		// Execute completion actions only in transaction owner (aka parent session).
+		if ( !isTransactionCoordinatorShared && beforeTransactionProcesses != null ) {
+			return beforeTransactionProcesses.beforeTransactionCompletion();
 		}
 		return voidFuture();
 	}

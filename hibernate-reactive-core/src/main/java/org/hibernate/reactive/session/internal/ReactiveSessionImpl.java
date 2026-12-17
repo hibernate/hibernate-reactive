@@ -447,10 +447,8 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 			if ( ! ( selectStatement.getQueryPart() instanceof SqmQueryGroup ) ) {
 				final SqmQuerySpec<R> querySpec = selectStatement.getQuerySpec();
 				final SqmSelectClause selectClause = querySpec.getSelectClause();
-				if ( selectClause.getSelections().isEmpty() ) {
-					if ( querySpec.getFromClause().getRoots().size() == 1 ) {
-						selectClause.setSelection( querySpec.getFromClause().getRoots().get(0) );
-					}
+				if ( selectClause.getSelections().isEmpty() && querySpec.getFromClause().getRoots().size() == 1 ) {
+					selectClause.setSelection( querySpec.getFromClause().getRoots().get(0) );
 				}
 			}
 
@@ -1337,10 +1335,8 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 				.handle( (v, e) -> {
 					delayedAfterCompletion();
 
-					if ( e instanceof CompletionException ) {
-						if ( e.getCause() instanceof RuntimeException re ) {
-							e = getExceptionConverter().convert( re );
-						}
+					if ( e instanceof CompletionException && e.getCause() instanceof RuntimeException re ) {
+						e = getExceptionConverter().convert( re );
 					}
 					return returnNullorRethrow( e );
 				} );
@@ -1372,10 +1368,8 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 					delayedAfterCompletion();
 
 					if ( e instanceof RuntimeException re ) {
-						if ( !getSessionFactory().getSessionFactoryOptions().isJpaBootstrap() ) {
-							if ( e instanceof HibernateException ) {
-								return rethrow( e );
-							}
+						if ( !getSessionFactory().getSessionFactoryOptions().isJpaBootstrap() && e instanceof HibernateException ) {
+							return rethrow( e );
 						}
 						//including HibernateException
 						throw getExceptionConverter().convert( re );
@@ -1585,20 +1579,16 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 
 		@Override
 		protected CompletionStage<T> perform(Supplier<CompletionStage<T>> executor) {
-			if ( getGraphSemantic() != null ) {
-				if ( getRootGraph() == null ) {
-					throw new IllegalArgumentException( "Graph semantic specified, but no RootGraph was supplied" );
-				}
+			if ( getGraphSemantic() != null && getRootGraph() == null ) {
+				throw new IllegalArgumentException( "Graph semantic specified, but no RootGraph was supplied" );
 			}
 			CacheMode sessionCacheMode = getCacheMode();
 			boolean cacheModeChanged = false;
-			if ( getCacheMode() != null ) {
-				// naive check for now...
-				// todo : account for "conceptually equal"
-				if ( getCacheMode() != sessionCacheMode ) {
-					setCacheMode( getCacheMode() );
-					cacheModeChanged = true;
-				}
+			// naive check for now...
+			// todo : account for "conceptually equal"
+			if ( getCacheMode() != null && getCacheMode() != sessionCacheMode ) {
+				setCacheMode( getCacheMode() );
+				cacheModeChanged = true;
 			}
 
 			if ( getGraphSemantic() != null ) {
@@ -1766,13 +1756,11 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 		public CompletionStage<List<T>> perform(Supplier<CompletionStage<List<T>>> executor) {
 			CacheMode sessionCacheMode = getCacheMode();
 			boolean cacheModeChanged = false;
-			if ( cacheMode != null ) {
-				// naive check for now...
-				// todo : account for "conceptually equal"
-				if ( cacheMode != sessionCacheMode ) {
-					setCacheMode( cacheMode );
-					cacheModeChanged = true;
-				}
+			// naive check for now...
+			// todo : account for "conceptually equal"
+			if ( cacheMode != null && cacheMode != sessionCacheMode ) {
+				setCacheMode( cacheMode );
+				cacheModeChanged = true;
 			}
 
 			if ( graphSemantic != null ) {
