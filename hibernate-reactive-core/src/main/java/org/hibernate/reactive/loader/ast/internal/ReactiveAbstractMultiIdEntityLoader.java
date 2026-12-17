@@ -23,7 +23,7 @@ public abstract class ReactiveAbstractMultiIdEntityLoader<T> implements Reactive
 	private final EntityMappingType entityDescriptor;
 	private final SessionFactoryImplementor sessionFactory;
 
-	private EntityIdentifierMapping identifierMapping;
+	private final EntityIdentifierMapping identifierMapping;
 
 	public ReactiveAbstractMultiIdEntityLoader(EntityMappingType entityDescriptor, SessionFactoryImplementor sessionFactory) {
 		this.entityDescriptor = entityDescriptor;

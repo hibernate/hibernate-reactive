@@ -40,9 +40,9 @@ public class ReactiveEntityBatchLoaderInPredicate<T> extends ReactiveSingleIdEnt
 	private final int domainBatchSize;
 	private final int sqlBatchSize;
 
-	private JdbcParametersList jdbcParameters;
-	private SelectStatement sqlAst;
-	private JdbcSelect jdbcSelectOperation;
+	private final JdbcParametersList jdbcParameters;
+	private final SelectStatement sqlAst;
+	private final JdbcSelect jdbcSelectOperation;
 
 	/**
 	 * @param domainBatchSize The maximum number of entities we will initialize for each {@link #load load}

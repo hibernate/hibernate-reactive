@@ -341,7 +341,7 @@ public class ReactiveTypeContributor implements TypeContributor {
 
 	private static class ReactiveClobJdbcType implements JdbcType {
 
-		private JdbcType delegate = ClobJdbcType.DEFAULT;
+		private final JdbcType delegate = ClobJdbcType.DEFAULT;
 
 		private final int defaultSqlTypeCode;
 
@@ -390,7 +390,7 @@ public class ReactiveTypeContributor implements TypeContributor {
 
 	private static class ReactiveBlobJdbcType implements JdbcType {
 
-		private JdbcType delegate = BlobJdbcType.DEFAULT;
+		private final JdbcType delegate = BlobJdbcType.DEFAULT;
 
 		private final int defaultSqlTypeCode;
 
