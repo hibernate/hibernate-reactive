@@ -202,9 +202,7 @@ public class DefaultSqlClientPoolConfiguration implements SqlClientPoolConfigura
 			connectOptions.setPassword( password );
 		}
 
-		for ( String key : extraProps.keySet() ) {
-			connectOptions.addProperty( key, extraProps.get( key ) );
-		}
+		extraProps.forEach( connectOptions::addProperty );
 
 		//enable the prepared statement cache by default
 		connectOptions.setCachePreparedStatements( true );

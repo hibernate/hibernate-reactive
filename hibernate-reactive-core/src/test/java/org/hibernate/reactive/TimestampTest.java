@@ -161,7 +161,7 @@ public class TimestampTest extends BaseReactiveTest {
 		// Embeddable don't support this
 		default Instant getCurrentTimestampForce() {
 			return null;
-		};
+		}
 	}
 
 	@Entity

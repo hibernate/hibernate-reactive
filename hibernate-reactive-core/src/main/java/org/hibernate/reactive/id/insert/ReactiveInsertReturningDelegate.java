@@ -130,9 +130,9 @@ public class ReactiveInsertReturningDelegate extends ReactiveAbstractReturningDe
 	}
 
 	private static String getSQLServerDialectInserted(List<String> generatedColumNames) {
-		String sql = "";
+		final StringBuilder sql = new StringBuilder();
 		for ( String generatedColumName : generatedColumNames ) {
-			sql += ", inserted." + generatedColumName;
+			sql.append( ", inserted." ).append( generatedColumName );
 		}
 		// Remove the initial comma
 		return sql.substring( 2 );

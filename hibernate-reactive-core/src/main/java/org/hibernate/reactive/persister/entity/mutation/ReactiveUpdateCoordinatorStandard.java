@@ -348,7 +348,7 @@ public class ReactiveUpdateCoordinatorStandard extends UpdateCoordinatorStandard
 		mutationExecutor.executeReactive(
 						entity,
 						null,
-						(tableMapping) -> tableMapping.getTableName().equals( entityPersister().getIdentifierTableName() ),
+						tableMapping -> tableMapping.getTableName().equals( entityPersister().getIdentifierTableName() ),
 						(statementDetails, affectedRowCount, batchPosition) -> identifiedResultsCheck(
 								statementDetails,
 								affectedRowCount,

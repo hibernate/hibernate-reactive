@@ -90,7 +90,7 @@ public class SoftDeleteSingleTableTest extends BaseReactiveTest {
 	@Test
 	public void testTimestampSoftDelete(VertxTestContext context) {
 		// I'm using Temporal because different databases may return different types
-		testSoftDelete( context, timestamp -> timestamp instanceof Temporal, "deleted", TimestampEntity.class, timestampEntities,
+		testSoftDelete( context, Temporal.class::isInstance, "deleted", TimestampEntity.class, timestampEntities,
 						() -> getMutinySessionFactory().withTransaction( s -> s
 								.remove( s.getReference( TimestampEntity.class, timestampEntities[0].getId() ) )
 						)

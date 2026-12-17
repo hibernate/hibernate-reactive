@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletionStage;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -445,7 +444,7 @@ public class EagerElementCollectionForBasicTypeSetTest extends BaseReactiveTest 
 				.toArray( new String[expectedPhones.length] );
 		List<String> sortedActual = person.getPhones().stream()
 				.sorted( String.CASE_INSENSITIVE_ORDER )
-				.collect( Collectors.toList() );
+				.toList();
 		assertThat( sortedActual ).containsExactly( sortedExpected );
 	}
 

@@ -183,7 +183,7 @@ public class ReactiveEntityBatchLoaderInPredicate<T> extends ReactiveSingleIdEnt
 						entityKeys.add( session.generateEntityKey( key, getLoadable().getEntityPersister() ) );
 					}
 				},
-				(startIndex) -> {
+				startIndex -> {
 					if ( MULTI_KEY_LOAD_LOGGER.isDebugEnabled() ) {
 						MULTI_KEY_LOAD_LOGGER.debugf(
 								"Processing entity batch-fetch chunk (`%s#%s`) %s - %s",
