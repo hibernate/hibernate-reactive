@@ -29,7 +29,7 @@ public abstract class ReactiveAbstractCollectionBatchLoader implements ReactiveC
 
 	private final int keyJdbcCount;
 
-	public ReactiveAbstractCollectionBatchLoader(
+	protected ReactiveAbstractCollectionBatchLoader(
 			int domainBatchSize,
 			LoadQueryInfluencers influencers,
 			PluralAttributeMapping attributeMapping,

@@ -25,7 +25,7 @@ public abstract class ReactiveAbstractMultiIdEntityLoader<T> implements Reactive
 
 	private final EntityIdentifierMapping identifierMapping;
 
-	public ReactiveAbstractMultiIdEntityLoader(EntityMappingType entityDescriptor, SessionFactoryImplementor sessionFactory) {
+	protected ReactiveAbstractMultiIdEntityLoader(EntityMappingType entityDescriptor, SessionFactoryImplementor sessionFactory) {
 		this.entityDescriptor = entityDescriptor;
 		this.sessionFactory = sessionFactory;
 		this.identifierMapping = getLoadable().getIdentifierMapping();

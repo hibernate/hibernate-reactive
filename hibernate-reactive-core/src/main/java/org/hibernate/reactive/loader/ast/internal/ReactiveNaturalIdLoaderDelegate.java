@@ -63,7 +63,7 @@ import static java.util.Collections.singletonList;
  */
 public abstract class ReactiveNaturalIdLoaderDelegate<T> extends AbstractNaturalIdLoader<CompletionStage<T>> implements ReactiveNaturalIdLoader<T> {
 
-    public ReactiveNaturalIdLoaderDelegate(
+    protected ReactiveNaturalIdLoaderDelegate(
             NaturalIdMapping naturalIdMapping,
             EntityMappingType entityDescriptor) {
         super( naturalIdMapping, entityDescriptor );
