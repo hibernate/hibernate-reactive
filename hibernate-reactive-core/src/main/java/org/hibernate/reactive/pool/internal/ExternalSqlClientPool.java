@@ -113,8 +113,7 @@ public final class ExternalSqlClientPool extends SqlClientPool {
 		if ( sqlException == null ) {
 			return rows;
 		}
-		if ( sqlException instanceof DatabaseException ) {
-			DatabaseException de = (DatabaseException) sqlException;
+		if ( sqlException instanceof DatabaseException de ) {
 			sqlException = sqlExceptionHelper
 					.convert( new SQLException( de.getMessage(), de.getSqlState(), de.getErrorCode() ), "error executing SQL statement", sql );
 		}

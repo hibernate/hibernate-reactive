@@ -77,8 +77,8 @@ public class ReactiveEntityResultImpl extends EntityResultImpl {
 				resultVariable,
 				creationState
 		);
-		if ( fetch instanceof NonAggregatedIdentifierMappingFetch ) {
-			return new ReactiveNonAggregatedIdentifierMappingFetch( (NonAggregatedIdentifierMappingFetch) fetch );
+		if ( fetch instanceof NonAggregatedIdentifierMappingFetch nonAggregatedFetch ) {
+			return new ReactiveNonAggregatedIdentifierMappingFetch( nonAggregatedFetch );
 		}
 		return fetch;
 	}

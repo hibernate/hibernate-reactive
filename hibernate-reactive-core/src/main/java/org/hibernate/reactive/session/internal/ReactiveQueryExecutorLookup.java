@@ -29,8 +29,8 @@ public final class ReactiveQueryExecutorLookup {
 	 * @return
 	 */
 	public static ReactiveQueryProducer extract(final SharedSessionContractImplementor session) {
-		if ( session instanceof org.hibernate.reactive.session.internal.ReactiveSessionImpl ) {
-			return (org.hibernate.reactive.session.internal.ReactiveSessionImpl) session;
+		if ( session instanceof org.hibernate.reactive.session.internal.ReactiveSessionImpl reactiveSession ) {
+			return reactiveSession;
 		}
 		else {
 			return (ReactiveQueryProducer) session;

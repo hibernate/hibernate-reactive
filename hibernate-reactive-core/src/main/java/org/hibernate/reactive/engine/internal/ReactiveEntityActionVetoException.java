@@ -25,8 +25,8 @@ public class ReactiveEntityActionVetoException extends EntityActionVetoException
 
 		private static EntityAction entityAction(ReactiveExecutable reactiveAction) {
 			// I think this is always true
-			return reactiveAction instanceof EntityAction
-					? (EntityAction) reactiveAction
+			return reactiveAction instanceof EntityAction entityAction
+					? entityAction
 					: null;
 		}
 

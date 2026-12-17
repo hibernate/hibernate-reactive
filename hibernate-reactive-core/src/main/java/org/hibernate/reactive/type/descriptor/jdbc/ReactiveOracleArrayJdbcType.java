@@ -143,8 +143,8 @@ public class ReactiveOracleArrayJdbcType extends OracleArrayJdbcType {
 					null // not needed by OracleDialect.getArrayTypeName()
 			);
 		}
-		else if ( elementJdbcType instanceof StructJdbcType ) {
-			simpleName = ( (StructJdbcType) elementJdbcType ).getStructTypeName();
+		else if ( elementJdbcType instanceof StructJdbcType structJdbcType ) {
+			simpleName = structJdbcType.getStructTypeName();
 		}
 		else {
 			final Class<?> preferredJavaTypeClass = elementJdbcType.getPreferredJavaTypeClass( null );

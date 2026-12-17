@@ -607,8 +607,8 @@ public class ReactiveEntityInitializerImpl extends EntityInitializerImpl
 		final DomainResultAssembler<?>[] concreteAssemblers = getAssemblers()[data.getConcreteDescriptor().getSubclassId()];
 		return loop( 0, values.length, i -> {
 			final DomainResultAssembler<?> assembler = concreteAssemblers[i];
-			if ( assembler instanceof ReactiveEntityAssembler ) {
-				return ( (ReactiveEntityAssembler) assembler )
+			if ( assembler instanceof ReactiveEntityAssembler reactiveAssembler ) {
+				return reactiveAssembler
 						.reactiveAssemble( (ReactiveRowProcessingState) rowProcessingState )
 						.thenAccept( assembled -> values[i] = assembled );
 			}
@@ -619,8 +619,8 @@ public class ReactiveEntityInitializerImpl extends EntityInitializerImpl
 
 	protected CompletionStage<Void> reactiveResolveEntityInstance1(ReactiveEntityInitializerData data) {
 		final Object proxy = data.getEntityHolder().getProxy();
-		final boolean unwrapProxy = proxy != null && getInitializedPart() instanceof ToOneAttributeMapping
-				&& ( (ToOneAttributeMapping) getInitializedPart() ).isUnwrapProxy()
+		final boolean unwrapProxy = proxy != null && getInitializedPart() instanceof ToOneAttributeMapping toOne
+				&& toOne.isUnwrapProxy()
 				&& getConcreteDescriptor( data ).getBytecodeEnhancementMetadata().isEnhancedForLazyLoading();
 		final Object entityFromExecutionContext;
 		if ( !unwrapProxy && isProxyInstance( proxy ) ) {

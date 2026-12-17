@@ -534,8 +534,8 @@ public class SqlClientConnection implements ReactiveConnection {
 	private static void translateNulls(Object[] paramValues) {
 		for ( int i = 0; i < paramValues.length; i++ ) {
 			Object arg = paramValues[i];
-			if ( arg instanceof JdbcNull ) {
-				paramValues[i] = ( (JdbcNull) arg ).toNullValue();
+			if ( arg instanceof JdbcNull jdbcNull ) {
+				paramValues[i] = jdbcNull.toNullValue();
 			}
 		}
 	}

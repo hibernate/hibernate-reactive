@@ -29,15 +29,15 @@ final class GeneratorValueUtil {
 	static CompletionStage<?> generateValue(
 			SharedSessionContractImplementor session, Object entity, Object currentValue,
 			BeforeExecutionGenerator generator, EventType eventType) {
-		if ( generator instanceof StageGenerator ) {
+		if ( generator instanceof StageGenerator stageGenerator ) {
 			final Stage.Session stageSession = new StageSessionImpl( (ReactiveSession) session );
-			return ( (StageGenerator) generator ).generate( stageSession, entity, currentValue, eventType );
+			return stageGenerator.generate( stageSession, entity, currentValue, eventType );
 		}
 
-		if ( generator instanceof MutinyGenerator ) {
+		if ( generator instanceof MutinyGenerator mutinyGenerator ) {
 			MutinySessionFactoryImpl mutinyFactory = new MutinySessionFactoryImpl( (SessionFactoryImpl) session.getFactory() );
 			Mutiny.Session mutinySession = new MutinySessionImpl( (ReactiveSession) session, mutinyFactory );
-			return ( (MutinyGenerator) generator ).generate( mutinySession, entity, currentValue, eventType )
+			return mutinyGenerator.generate( mutinySession, entity, currentValue, eventType )
 					.subscribeAsCompletionStage();
 		}
 

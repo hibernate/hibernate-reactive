@@ -201,12 +201,12 @@ public class ReactiveDeferredResultSetAccess extends DeferredResultSetAccess imp
 				cause = throwable.getCause();
 			}
 			// I doubt this is ever going to happen because Vert.x is not going to throw an SQLException
-			if ( cause instanceof SQLException ) {
+			if ( cause instanceof SQLException sqlException ) {
 				return failedFuture( executionContext
 											 .getSession().getJdbcServices()
 											 .getSqlExceptionHelper()
 											 .convert(
-													 (SQLException) cause,
+													 sqlException,
 													 "Exception executing SQL [" + getFinalSql() + "]"
 											 )
 				);

@@ -39,13 +39,13 @@ public class ReactiveConnectionPoolInitiator implements StandardServiceInitiator
 			return new DefaultSqlClientPool();
 		}
 
-		if ( configValue instanceof ReactiveConnectionPool ) {
-			return (ReactiveConnectionPool) configValue;
+		if ( configValue instanceof ReactiveConnectionPool pool ) {
+			return pool;
 		}
 		else {
 			final Class<ReactiveConnectionPool> implClass;
-			if ( configValue instanceof Class ) {
-				implClass = (Class) configValue;
+			if ( configValue instanceof Class clazz ) {
+				implClass = clazz;
 			}
 			else {
 				final String className = configValue.toString();

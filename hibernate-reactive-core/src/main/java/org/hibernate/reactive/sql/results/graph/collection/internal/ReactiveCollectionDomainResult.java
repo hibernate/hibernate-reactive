@@ -48,8 +48,8 @@ public class ReactiveCollectionDomainResult extends CollectionDomainResult {
 				resultVariable,
 				creationState
 		);
-		if ( fetch instanceof EntityFetchJoinedImpl ) {
-			return new ReactiveEntityFetchJoinedImpl( (EntityFetchJoinedImpl) fetch );
+		if ( fetch instanceof EntityFetchJoinedImpl entityFetch ) {
+			return new ReactiveEntityFetchJoinedImpl( entityFetch );
 		}
 		return fetch;
 	}

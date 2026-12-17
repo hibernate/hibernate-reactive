@@ -148,8 +148,8 @@ public class DefaultReactiveLoadEventListener implements LoadEventListener, Reac
 								if ( event.getResult() instanceof CompletionStage ) {
 									throw new AssertionFailure( "Unexpected CompletionStage" );
 								}
-								if ( x instanceof HibernateException ) {
-									LOG.unableToLoadCommand( (HibernateException) x );
+								if ( x instanceof HibernateException he ) {
+									LOG.unableToLoadCommand( he );
 								}
 								return returnNullorRethrow( x );
 							} )
@@ -240,16 +240,14 @@ public class DefaultReactiveLoadEventListener implements LoadEventListener, Reac
 		// we may have the jpa requirement of allowing find-by-id where id is the "simple pk value" of a
 		// dependent objects parent.  This is part of its generally goofy derived identity "feature"
 		final EntityIdentifierMapping idMapping = persister.getIdentifierMapping();
-		if ( idMapping instanceof CompositeIdentifierMapping ) {
-			final CompositeIdentifierMapping compositeIdMapping = (CompositeIdentifierMapping) idMapping;
+		if ( idMapping instanceof CompositeIdentifierMapping compositeIdMapping ) {
 			final AttributeMappingsList attributeMappings = compositeIdMapping.getPartMappingType().getAttributeMappings();
 			if ( attributeMappings.size() == 1 ) {
 				final AttributeMapping singleIdAttribute = attributeMappings.get( 0 );
-				if ( singleIdAttribute.getMappedType() instanceof EntityMappingType ) {
-					final EntityMappingType parentIdTargetMapping = (EntityMappingType) singleIdAttribute.getMappedType();
+				if ( singleIdAttribute.getMappedType() instanceof EntityMappingType parentIdTargetMapping ) {
 					final EntityIdentifierMapping parentIdTargetIdMapping = parentIdTargetMapping.getIdentifierMapping();
-					final MappingType parentIdType = parentIdTargetIdMapping instanceof CompositeIdentifierMapping
-							? ((CompositeIdentifierMapping) parentIdTargetIdMapping).getMappedIdEmbeddableTypeDescriptor()
+					final MappingType parentIdType = parentIdTargetIdMapping instanceof CompositeIdentifierMapping compositeParentIdMapping
+							? compositeParentIdMapping.getMappedIdEmbeddableTypeDescriptor()
 							: parentIdTargetIdMapping.getMappedType();
 
 					if ( parentIdType.getMappedJavaType().getJavaTypeClass().isInstance( event.getEntityId() ) ) {

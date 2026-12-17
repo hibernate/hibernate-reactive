@@ -39,8 +39,8 @@ public class ReactiveNonAggregatedIdentifierMappingInitializer extends NonAggreg
 	}
 
 	private static Fetch convertFetch(Fetch fetch) {
-		if ( fetch instanceof EntityFetchJoinedImpl ) {
-			return new ReactiveEntityFetchJoinedImpl( (EntityFetchJoinedImpl) fetch );
+		if ( fetch instanceof EntityFetchJoinedImpl entityFetch ) {
+			return new ReactiveEntityFetchJoinedImpl( entityFetch );
 		}
 		return fetch;
 	}

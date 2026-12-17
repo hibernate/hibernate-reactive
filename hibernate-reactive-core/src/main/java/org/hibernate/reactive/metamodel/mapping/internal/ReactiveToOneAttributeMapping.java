@@ -106,8 +106,8 @@ public class ReactiveToOneAttributeMapping extends ToOneAttributeMapping {
 			FetchTiming fetchTiming,
 			DomainResultCreationState creationState) {
 		Fetch fetch = super.resolveCircularFetch( fetchablePath, fetchParent, fetchTiming, creationState );
-		if ( fetch instanceof CircularFetchImpl ) {
-			return new ReactiveCircularFetchImpl( (CircularFetchImpl) fetch );
+		if ( fetch instanceof CircularFetchImpl circularFetch ) {
+			return new ReactiveCircularFetchImpl( circularFetch );
 		}
 		return fetch;
 	}

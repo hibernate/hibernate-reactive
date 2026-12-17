@@ -300,8 +300,8 @@ public class EntityTypes {
 			return nullFuture();
 		}
 
-		if ( value instanceof HibernateProxy ) {
-			return getIdentifierFromHibernateProxy( entityType, (HibernateProxy) value, session );
+		if ( value instanceof HibernateProxy proxy ) {
+			return getIdentifierFromHibernateProxy( entityType, proxy, session );
 		}
 
 		final LazyInitializer lazyInitializer = extractLazyInitializer( value );
@@ -320,8 +320,8 @@ public class EntityTypes {
 					we need to force initialization the get the property value
 				 */
 			final PersistentAttributeInterceptor interceptor = asPersistentAttributeInterceptable( value ).$$_hibernate_getInterceptor();
-			if ( interceptor instanceof EnhancementAsProxyLazinessInterceptor ) {
-				( (EnhancementAsProxyLazinessInterceptor) interceptor ).forceInitialize( value, null );
+			if ( interceptor instanceof EnhancementAsProxyLazinessInterceptor lazinessInterceptor ) {
+				lazinessInterceptor.forceInitialize( value, null );
 			}
 		}
 		return getUniqueKey( entityType, value, session );
@@ -382,8 +382,8 @@ public class EntityTypes {
 	private static CompletionStage<Object> loadHibernateProxyEntity(
 			Object entity,
 			SharedSessionContractImplementor session) {
-		if ( entity instanceof HibernateProxy ) {
-			LazyInitializer initializer = ( (HibernateProxy) entity ).getHibernateLazyInitializer();
+		if ( entity instanceof HibernateProxy proxy ) {
+			LazyInitializer initializer = proxy.getHibernateLazyInitializer();
 			final String entityName = initializer.getEntityName();
 			final Object identifier = initializer.getIdentifier();
 			return ( (ReactiveSharedSessionContractImplementor) session )
@@ -411,9 +411,9 @@ public class EntityTypes {
 			copied[i] = target[i];
 			return voidFuture();
 		}
-		else if ( types[i] instanceof CollectionType ) {
+		else if ( types[i] instanceof CollectionType collectionType ) {
 			return CollectionTypes.replace(
-					(CollectionType) types[i],
+					collectionType,
 					original[i],
 					target[i] == UNFETCHED_PROPERTY ? null : target[i],
 					session,
@@ -421,9 +421,9 @@ public class EntityTypes {
 					copyCache
 			).thenAccept( copy -> copied[i] = copy );
 		}
-		else if ( types[i] instanceof EntityType ) {
+		else if ( types[i] instanceof EntityType entityType ) {
 			return replace(
-					(EntityType) types[i],
+					entityType,
 					original[i],
 					target[i] == UNFETCHED_PROPERTY ? null : target[i],
 					session,
@@ -458,9 +458,9 @@ public class EntityTypes {
 			copied[i] = target[i];
 			return voidFuture();
 		}
-		else if ( types[i] instanceof CollectionType ) {
+		else if ( types[i] instanceof CollectionType collectionType ) {
 			return CollectionTypes.replace(
-					(CollectionType) types[i],
+					collectionType,
 					original[i],
 					target[i] == UNFETCHED_PROPERTY ? null : target[i],
 					session,
@@ -469,9 +469,9 @@ public class EntityTypes {
 					foreignKeyDirection
 			).thenAccept( copy -> copied[i] = copy );
 		}
-		else if ( types[i] instanceof EntityType ) {
+		else if ( types[i] instanceof EntityType entityType ) {
 			return replace(
-					(EntityType) types[i],
+					entityType,
 					original[i],
 					target[i] == UNFETCHED_PROPERTY ? null : target[i],
 					session,

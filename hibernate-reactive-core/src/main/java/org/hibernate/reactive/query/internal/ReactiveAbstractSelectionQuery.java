@@ -141,11 +141,11 @@ public class ReactiveAbstractSelectionQuery<R> {
 		if ( t instanceof CompletionException && t.getCause() != null ) {
 			return convertException( t.getCause() );
 		}
-		else if ( t instanceof HibernateException ) {
-			throw getSession().getExceptionConverter().convert( (HibernateException) t, getLockOptions() );
+		else if ( t instanceof HibernateException he ) {
+			throw getSession().getExceptionConverter().convert( he, getLockOptions() );
 		}
-		else if ( t instanceof RuntimeException ) {
-			throw (RuntimeException) t;
+		else if ( t instanceof RuntimeException re ) {
+			throw re;
 		}
 		else {
 			throw new CompletionException( t );
@@ -201,12 +201,12 @@ public class ReactiveAbstractSelectionQuery<R> {
 			if ( e instanceof TypeMismatchException ) {
 				throw new IllegalStateException( e );
 			}
-			if ( e instanceof HibernateException ) {
+			if ( e instanceof HibernateException he ) {
 				throw getSession().getExceptionConverter()
-						.convert( (HibernateException) e, getLockOptions() );
+						.convert( he, getLockOptions() );
 			}
-			if ( e instanceof RuntimeException ) {
-				throw (RuntimeException) e;
+			if ( e instanceof RuntimeException re ) {
+				throw re;
 			}
 
 			throw new HibernateException( e );

@@ -55,8 +55,8 @@ public class ReactiveNonAggregatedIdentifierMappingFetch extends ReactiveEmbedda
 		// Fetchable should already be an instance of ReactiveToOneAttributeMapping
 		// (if it's an instance of ToOneAttributeMapping). But I don't think there is a way right now
 		// to make it happen without changing ORM.
-		Fetchable reactiveFetchable = fetchable instanceof ToOneAttributeMapping && !( fetchable instanceof ReactiveToOneAttributeMapping )
-				? new ReactiveToOneAttributeMapping( (ToOneAttributeMapping) fetchable )
+		Fetchable reactiveFetchable = fetchable instanceof ToOneAttributeMapping toOne && !( fetchable instanceof ReactiveToOneAttributeMapping )
+				? new ReactiveToOneAttributeMapping( toOne )
 				: fetchable;
 		Fetch fetch = super.generateFetchableFetch(
 				reactiveFetchable,
@@ -66,11 +66,11 @@ public class ReactiveNonAggregatedIdentifierMappingFetch extends ReactiveEmbedda
 				resultVariable,
 				creationState
 		);
-		if ( fetch instanceof EmbeddableFetchImpl ) {
-			return new ReactiveEmbeddableFetchImpl( (EmbeddableFetchImpl) fetch );
+		if ( fetch instanceof EmbeddableFetchImpl embeddableFetch ) {
+			return new ReactiveEmbeddableFetchImpl( embeddableFetch );
 		}
-		if ( fetch instanceof EntityFetchJoinedImpl ) {
-			return new ReactiveEntityFetchJoinedImpl( (EntityFetchJoinedImpl) fetch );
+		if ( fetch instanceof EntityFetchJoinedImpl entityFetch ) {
+			return new ReactiveEntityFetchJoinedImpl( entityFetch );
 		}
 		return fetch;
 	}

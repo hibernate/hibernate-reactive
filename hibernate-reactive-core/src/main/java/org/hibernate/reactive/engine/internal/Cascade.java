@@ -367,9 +367,8 @@ public final class Cascade {
 					// We first have to extract the component object and then ask the component type
 					// recursively to give us the value of the sub-property of that object
 					final AttributeMapping propertyType = entry.getPersister().findAttributeMapping( componentPath.get( 0) );
-					if ( propertyType instanceof ComponentType) {
+					if ( propertyType instanceof ComponentType componentType ) {
 						loadedValue = entry.getLoadedValue( componentPath.get( 0 ) );
-						ComponentType componentType = (ComponentType) propertyType;
 						if ( componentPath.size() != 1 ) {
 							for ( int i = 1; i < componentPath.size(); i++ ) {
 								final int subPropertyIndex = componentType.getPropertyIndex( componentPath.get( i ) );
@@ -462,13 +461,11 @@ public final class Cascade {
 
 	private static boolean isUnownedAssociation(AssociationType associationType, SessionFactoryImplementor factory) {
 		if ( associationType.isEntityType() ) {
-			if ( associationType instanceof ManyToOneType ) {
-				final ManyToOneType manyToOne = (ManyToOneType) associationType;
+			if ( associationType instanceof ManyToOneType manyToOne ) {
 				// logical one-to-one + non-null unique key property name indicates unowned
 				return manyToOne.isLogicalOneToOne() && manyToOne.getRHSUniqueKeyPropertyName() != null;
 			}
-			else if ( associationType instanceof OneToOneType ) {
-				final OneToOneType oneToOne = (OneToOneType) associationType;
+			else if ( associationType instanceof OneToOneType oneToOne ) {
 				// constrained false + non-null unique key property name indicates unowned
 				return oneToOne.isNullable() && oneToOne.getRHSUniqueKeyPropertyName() != null;
 			}
