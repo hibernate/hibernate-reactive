@@ -44,12 +44,9 @@ public class UriConfigTest extends BaseReactiveTest {
 
 	private String selectQuery() {
 		switch ( dbType() ) {
-			case POSTGRESQL:
-			case COCKROACHDB:
-			case SQLSERVER:
+			case POSTGRESQL, COCKROACHDB, SQLSERVER:
 				return "select cast(current_timestamp as varchar)";
-			case MARIA:
-			case MYSQL:
+			case MARIA, MYSQL:
 				return "select cast(current_timestamp as char) from dual";
 			case DB2:
 				return "select cast(current time AS varchar) from sysibm.sysdummy1;";

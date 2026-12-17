@@ -16,35 +16,21 @@ public class JdbcNull {
 
     public NullValue toNullValue() {
         switch ( jdbcTypeCode ) {
-            case Types.BOOLEAN:
-            case Types.BIT: //we misuse BIT in H5
+            case Types.BOOLEAN, Types.BIT: // we misuse BIT in H5
                 return NullValue.Boolean;
-            case Types.VARCHAR:
-            case Types.NVARCHAR:
-            case Types.CHAR:
-            case Types.NCHAR:
-            case Types.CLOB:
-            case Types.NCLOB:
-            case Types.LONGVARCHAR:
-            case Types.LONGNVARCHAR:
+            case Types.VARCHAR, Types.NVARCHAR, Types.CHAR, Types.NCHAR, Types.CLOB, Types.NCLOB, Types.LONGVARCHAR, Types.LONGNVARCHAR:
                 return NullValue.String;
-            case Types.FLOAT:
-            case Types.DOUBLE:
-            case Types.REAL:
+            case Types.FLOAT, Types.DOUBLE, Types.REAL:
                 return NullValue.Double;
             case Types.BIGINT:
                 return NullValue.Long;
             case Types.INTEGER:
                 return NullValue.Integer;
-            case Types.SMALLINT:
-            case Types.TINYINT: //should really map to Byte
+            case Types.SMALLINT, Types.TINYINT: // should really map to Byte
                 return NullValue.Short;
             case Types.DECIMAL:
                 return NullValue.BigDecimal;
-            case Types.VARBINARY:
-            case Types.BINARY:
-            case Types.BLOB:
-            case Types.LONGVARBINARY:
+            case Types.VARBINARY, Types.BINARY, Types.BLOB, Types.LONGVARBINARY:
                 return NullValue.Buffer;
             case Types.TIMESTAMP:
                 return NullValue.LocalDateTime;
