@@ -109,9 +109,7 @@ public class CascadingActions {
 			}
 			else {
 				switch ( entry.getStatus() ) {
-					case MANAGED:
-					case READ_ONLY:
-					case SAVING:
+					case MANAGED, READ_ONLY, SAVING:
 						return true;
 					default:
 						return false;

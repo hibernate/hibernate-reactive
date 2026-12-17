@@ -122,8 +122,7 @@ public class BatchQueryOnConnectionTest extends BaseReactiveTest {
 
 	private String createInsertSql() {
 		switch ( dbType() ) {
-			case POSTGRESQL:
-			case COCKROACHDB:
+			case POSTGRESQL, COCKROACHDB:
 				return "insert into DataPoint (description, x, y, id) values ($1, $2, $3, $4)";
 			case SQLSERVER:
 				return "insert into DataPoint (description, x, y, id) values (@P1, @P2, @P3, @P4)";

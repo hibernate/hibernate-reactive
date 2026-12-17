@@ -457,14 +457,11 @@ public class JavaTypesArrayTest extends BaseReactiveTest {
 			Integer arrayLength,
 			Integer columnLength) {
 		switch ( dbType() ) {
-			case POSTGRESQL:
-			case COCKROACHDB:
+			case POSTGRESQL, COCKROACHDB:
 				return postgresPredicate( columnName, arrayLength, columnLength );
-			case MYSQL:
-			case MARIA:
+			case MYSQL, MARIA:
 				return arrayAsJsonPredicate( columnName );
-			case SQLSERVER:
-			case DB2:
+			case SQLSERVER, DB2:
 				return arrayAsXmlPredicate( columnName );
 			default:
 				throw new AssertionFailure( "Unexpected database: " + dbType() );

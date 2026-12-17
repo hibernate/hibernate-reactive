@@ -369,11 +369,9 @@ public class DefaultSqlClientPoolConfiguration implements SqlClientPoolConfigura
 
 	private int defaultPort(String scheme) {
 		switch ( scheme ) {
-			case "postgresql":
-			case "postgres":
+			case "postgresql", "postgres":
 				return 5432;
-			case "mariadb":
-			case "mysql":
+			case "mariadb", "mysql":
 				return 3306;
 			case "db2":
 				return 50000;
