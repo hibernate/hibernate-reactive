@@ -167,16 +167,6 @@ public class ReactiveOneToManyPersister extends OneToManyPersister
 				.thenCompose( CompletionStages::voidFuture );
 	}
 
-	@Override
-	public boolean isRowDeleteEnabled() {
-		return super.isRowDeleteEnabled();
-	}
-
-	@Override
-	public boolean isRowInsertEnabled() {
-		return super.isRowInsertEnabled();
-	}
-
 	private CompletionStage<Void> writeIndex(
 			PersistentCollection<?> collection,
 			Iterator<?> entries,

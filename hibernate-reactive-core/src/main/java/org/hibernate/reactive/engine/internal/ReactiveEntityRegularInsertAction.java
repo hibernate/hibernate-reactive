@@ -133,11 +133,6 @@ public class ReactiveEntityRegularInsertAction extends EntityInsertAction implem
 	}
 
 	@Override
-	public void addCollectionsByKeyToPersistenceContext(PersistenceContext persistenceContext, Object[] objects) {
-		super.addCollectionsByKeyToPersistenceContext( persistenceContext, objects );
-	}
-
-	@Override
 	public AbstractEntityInsertAction asAbstractEntityInsertAction() {
 		return this;
 	}

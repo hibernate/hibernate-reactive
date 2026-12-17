@@ -171,16 +171,6 @@ public class ReactiveBasicCollectionPersister extends BasicCollectionPersister i
 	}
 
 	@Override
-	public boolean isRowDeleteEnabled() {
-		return super.isRowDeleteEnabled();
-	}
-
-	@Override
-	public boolean isRowInsertEnabled() {
-		return super.isRowInsertEnabled();
-	}
-
-	@Override
 	public ReactiveInsertRowsCoordinator getCreateEntryCoordinator() {
 		return insertRowsCoordinator;
 	}

@@ -33,7 +33,6 @@ import org.hibernate.query.TupleTransformer;
 import org.hibernate.query.named.spi.NamedNativeQueryMemento;
 import org.hibernate.query.named.spi.NamedResultSetMappingMemento;
 import org.hibernate.query.named.internal.NativeSelectionMementoImpl;
-import org.hibernate.query.results.internal.dynamic.DynamicResultBuilderEntityStandard;
 import org.hibernate.query.spi.NonSelectQueryPlan;
 import org.hibernate.query.sql.internal.NativeQueryImpl;
 import org.hibernate.query.sql.spi.ParameterOccurrence;
@@ -339,21 +338,6 @@ public class ReactiveNativeQueryImpl<R> extends NativeQueryImpl<R>
 	public ReactiveNativeQueryImpl<R> applyFetchGraph(RootGraph graph) {
 		// Not supported for native queries in ORM 8
 		return this;
-	}
-
-	@Override
-	public DynamicResultBuilderEntityStandard addRoot(String tableAlias, Class entityType) {
-		return super.addRoot( tableAlias, entityType );
-	}
-
-	@Override
-	public DynamicResultBuilderEntityStandard addRoot(String tableAlias, String entityName) {
-		return super.addRoot( tableAlias, entityName );
-	}
-
-	@Override
-	public void addResultTypeClass(Class<?> resultClass) {
-		super.addResultTypeClass( resultClass );
 	}
 
 	@Override

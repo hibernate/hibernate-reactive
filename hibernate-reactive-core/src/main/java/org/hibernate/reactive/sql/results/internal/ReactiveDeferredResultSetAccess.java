@@ -29,9 +29,6 @@ import org.hibernate.sql.exec.spi.JdbcSelect;
 import org.hibernate.sql.exec.spi.JdbcSelectExecutor;
 import org.hibernate.sql.results.jdbc.internal.DeferredResultSetAccess;
 import org.hibernate.sql.results.jdbc.spi.JdbcValuesMetadata;
-import org.hibernate.type.BasicType;
-import org.hibernate.type.descriptor.java.JavaType;
-import org.hibernate.type.spi.TypeConfiguration;
 
 import static org.hibernate.reactive.util.internal.CompletionStages.completedFuture;
 import static org.hibernate.reactive.util.internal.CompletionStages.failedFuture;
@@ -104,14 +101,6 @@ public class ReactiveDeferredResultSetAccess extends DeferredResultSetAccess imp
 	private Integer saveColumnCount(Integer columnCount) {
 		this.columnCount = columnCount;
 		return this.columnCount;
-	}
-
-	@Override
-	public <J> BasicType<J> resolveType(
-			int position,
-			JavaType<J> explicitJavaType,
-			TypeConfiguration typeConfiguration) {
-		return super.resolveType( position, explicitJavaType, typeConfiguration );
 	}
 
 	public CompletionStage<JdbcValuesMetadata> resolveJdbcValueMetadata() {

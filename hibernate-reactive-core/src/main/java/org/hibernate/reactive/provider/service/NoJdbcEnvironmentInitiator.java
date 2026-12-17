@@ -59,20 +59,6 @@ public class NoJdbcEnvironmentInitiator extends JdbcEnvironmentInitiator
 	}
 
 	@Override
-	protected JdbcEnvironmentImpl getJdbcEnvironmentWithExplicitConfiguration(
-			Map<String, Object> configurationValues,
-			ServiceRegistryImplementor registry,
-			DialectFactory dialectFactory,
-			DialectResolutionInfo dialectResolutionInfo) {
-		return super.getJdbcEnvironmentWithExplicitConfiguration(
-				configurationValues,
-				registry,
-				dialectFactory,
-				dialectResolutionInfo
-		);
-	}
-
-	@Override
 	protected JdbcEnvironmentImpl getJdbcEnvironmentWithDefaults(
 			Map<String, Object> configurationValues,
 			ServiceRegistryImplementor registry,
