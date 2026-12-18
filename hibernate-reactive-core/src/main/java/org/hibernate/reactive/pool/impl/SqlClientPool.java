@@ -372,7 +372,7 @@ public abstract class SqlClientPool implements ReactiveConnectionPool {
 
 		@Override
 		public CompletionStage<Result> select(String sql, Object[] paramValues) {
-			return connection().thenCompose( conn -> conn.select( sql ) );
+			return connection().thenCompose( conn -> conn.select( sql, paramValues ) );
 		}
 
 		@Override
