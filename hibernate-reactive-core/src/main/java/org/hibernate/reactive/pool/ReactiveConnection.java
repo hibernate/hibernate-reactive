@@ -66,6 +66,17 @@ public interface ReactiveConnection {
 
 	CompletionStage<Integer> update(String sql, Object[] paramValues);
 
+	/**
+	 * Execute a batch that contains a single set of parameters.
+	 * <p>
+	 * The statement isn't batched: by default, this is the same as {@link #update(String, Object[])}.
+	 * A connection that notifies a {@link org.hibernate.StatementObserver} uses it to report
+	 * the batch position {@code 1}, like Hibernate ORM does for a batch with a single row.
+	 */
+	default CompletionStage<Integer> updateSingleRowBatch(String sql, Object[] paramValues) {
+		return update( sql, paramValues );
+	}
+
 	CompletionStage<Void> update(String sql, Object[] paramValues, boolean allowBatching, Expectation expectation);
 
 	CompletionStage<int[]> update(String sql, List<Object[]> paramValues);
