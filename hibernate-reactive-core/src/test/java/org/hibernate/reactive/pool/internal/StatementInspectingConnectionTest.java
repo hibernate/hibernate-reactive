@@ -144,7 +144,7 @@ public class StatementInspectingConnectionTest {
 		assertThat( delegate.executedSqls ).containsExactly( "/* b */ insert into t values (?)" );
 	}
 
-	private static class RecordingConnection implements ReactiveConnection {
+	static class RecordingConnection implements ReactiveConnection {
 		final List<String> executedSqls = new ArrayList<>();
 		final List<String> lifecycleCalls = new ArrayList<>();
 		final Object txId = new Object();
