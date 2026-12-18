@@ -9,7 +9,6 @@ import java.util.concurrent.CompletionStage;
 
 import org.hibernate.HibernateException;
 import org.hibernate.action.internal.EntityDeleteAction;
-import org.hibernate.cache.spi.access.SoftLock;
 import org.hibernate.engine.spi.SharedSessionContractImplementor;
 import org.hibernate.event.spi.EventSource;
 import org.hibernate.event.spi.PreDeleteEvent;
@@ -70,8 +69,9 @@ public class ReactiveEntityDeleteAction extends EntityDeleteAction implements Re
 		}
 	}
 
-	private SoftLock lock;
-
+	// Same as EntityDeleteAction#lockCacheItem() in Hibernate ORM, which is private.
+	// We keep the lock with setLock(), because EntityDeleteAction#unlockCacheItem()
+	// releases the lock of EntityDeleteAction when the transaction completes.
 	private Object lockCacheItem() {
 		final var persister = getPersister();
 		if ( persister.canWriteToCache() ) {
@@ -83,7 +83,7 @@ public class ReactiveEntityDeleteAction extends EntityDeleteAction implements Re
 					session.getFactory(),
 					session.getTenantIdentifier()
 			);
-			lock = cache.lockItem( session, cacheKey, getCurrentVersion() );
+			setLock( cache.lockItem( session, cacheKey, getCurrentVersion() ) );
 			return cacheKey;
 		}
 		else {
