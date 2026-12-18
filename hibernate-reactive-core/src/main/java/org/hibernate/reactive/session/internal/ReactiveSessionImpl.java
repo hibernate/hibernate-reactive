@@ -124,6 +124,7 @@ import org.hibernate.reactive.persister.entity.internal.ReactiveEntityPersister;
 import org.hibernate.reactive.pool.BatchingConnection;
 import org.hibernate.reactive.pool.ReactiveConnection;
 import org.hibernate.reactive.pool.internal.StatementInspectingConnection;
+import org.hibernate.reactive.pool.internal.StatementObservingConnection;
 import org.hibernate.reactive.query.ReactiveMutationQuery;
 import org.hibernate.reactive.query.ReactiveNativeQuery;
 import org.hibernate.reactive.query.ReactiveQuery;
@@ -189,8 +190,9 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 		super( delegate, options );
 		InternalStateAssertions.assertUseOnEventLoop();
 		this.associatedWorkThread = Thread.currentThread();
+		// The observer is called after the inspection, so that it sees the SQL that is executed
 		ReactiveConnection inspectedConnection = StatementInspectingConnection.wrap(
-				connection,
+				StatementObservingConnection.wrap( connection, getJdbcSessionContext().getStatementObserver() ),
 				getJdbcSessionContext().getStatementInspector()
 		);
 		//matches configuration property "hibernate.jdbc.batch_size" :
