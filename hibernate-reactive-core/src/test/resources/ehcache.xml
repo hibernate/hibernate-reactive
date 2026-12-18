@@ -4,4 +4,7 @@
     <cache alias="named">
         <heap unit="entries">100</heap>
     </cache>
+    <cache alias="read-write">
+        <heap unit="entries">100</heap>
+    </cache>
 </config>
