@@ -25,6 +25,7 @@ import org.hibernate.reactive.stage.internal.StageStatelessSessionImpl;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+import io.smallrye.mutiny.Uni;
 import io.vertx.junit5.Timeout;
 import io.vertx.junit5.VertxTestContext;
 import jakarta.persistence.Entity;
@@ -138,6 +139,57 @@ public class ReactiveSessionTest extends BaseReactiveTest {
 				.chain( session::remove )
 				.call( session::flush )
 				.eventually( session::close )
+		);
+	}
+
+	/**
+	 * A pessimistic lock on an entity runs a {@code select ... for update} with the id
+	 * and the version as parameters. Unlike {@link #reactiveFindThenWriteLock(VertxTestContext)},
+	 * this test runs it through the lazy connection of a session from {@code createSession()},
+	 * which must pass the parameters to the underlying connection.
+	 */
+	@Test
+	public void reactiveFindThenWriteLockWithSessionProxy(VertxTestContext context) {
+		final GuineaPig expectedPig = new GuineaPig( 5, "Aloi" );
+		Stage.Session session = getSessionFactory().createSession();
+		assertConnectionIsLazy( ( (StageSessionImpl) session ).getReactiveConnection() );
+		test(
+				context,
+				populateDB()
+						.thenCompose( v -> session.withTransaction( tx -> session
+								.find( GuineaPig.class, expectedPig.getId() )
+								.thenCompose( pig -> session
+										.lock( pig, LockMode.PESSIMISTIC_WRITE )
+										.thenAccept( vv -> {
+											assertThatPigsAreEqual( expectedPig, pig );
+											assertThat( session.getLockMode( pig ) ).isEqualTo( LockMode.PESSIMISTIC_WRITE );
+										} )
+								)
+						) )
+						.thenCompose( v -> session.close() )
+		);
+	}
+
+	/**
+	 * Same as {@link #reactiveFindThenWriteLockWithSessionProxy(VertxTestContext)}, but with Mutiny.
+	 */
+	@Test
+	public void reactiveFindThenWriteLockWithSessionProxyAndMutiny(VertxTestContext context) {
+		final GuineaPig expectedPig = new GuineaPig( 5, "Aloi" );
+		Mutiny.Session session = getMutinySessionFactory().createSession();
+		assertConnectionIsLazy( ( (MutinySessionImpl) session ).getReactiveConnection() );
+		test(
+				context,
+				Uni.createFrom().completionStage( this::populateDB )
+						.chain( () -> session.withTransaction( tx -> session
+								.find( GuineaPig.class, expectedPig.getId() )
+								.call( pig -> session.lock( pig, LockMode.PESSIMISTIC_WRITE ) )
+								.invoke( pig -> {
+									assertThatPigsAreEqual( expectedPig, pig );
+									assertThat( session.getLockMode( pig ) ).isEqualTo( LockMode.PESSIMISTIC_WRITE );
+								} )
+						) )
+						.eventually( session::close )
 		);
 	}
 
