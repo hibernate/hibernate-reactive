@@ -305,6 +305,14 @@ Unlike in Hibernate ORM, the SQL it receives contains the parameter markers of t
 for example `$1` on PostgreSQL, instead of `?`.
 The statements of the <<_automatic_schema_export,schema export>> aren't inspected.
 
+To be notified of the SQL statements without changing them, for example to count them,
+set the property `hibernate.statement_observer` to the name of a class
+implementing `org.hibernate.StatementObserver`.
+Every session of the factory calls `performingSql()` before it executes a statement,
+with `-1` as the batch position, or once for each row of a batch, with the position of the row
+starting from `1`.
+The observer receives the SQL after the `StatementInspector`, if any.
+
 == Logging information at startup
 
 During bootstrap, Hibernate Reactive logs some useful information at `INFO` level,

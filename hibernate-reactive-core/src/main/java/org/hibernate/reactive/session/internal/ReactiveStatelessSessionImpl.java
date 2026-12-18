@@ -82,6 +82,7 @@ import org.hibernate.reactive.persister.entity.internal.ReactiveEntityPersister;
 import org.hibernate.reactive.pool.BatchingConnection;
 import org.hibernate.reactive.pool.ReactiveConnection;
 import org.hibernate.reactive.pool.internal.StatementInspectingConnection;
+import org.hibernate.reactive.pool.internal.StatementObservingConnection;
 import org.hibernate.reactive.query.ReactiveMutationQuery;
 import org.hibernate.reactive.query.ReactiveNativeQuery;
 import org.hibernate.reactive.query.ReactiveQuery;
@@ -200,8 +201,9 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 	public ReactiveStatelessSessionImpl(SessionFactoryImpl factory, StatelessOptions options, ReactiveConnection connection) {
 		super( factory, options );
 		connectionProvided = options.getConnection() != null;
+		// The observer is called after the inspection, so that it sees the SQL that is executed
 		reactiveConnection = StatementInspectingConnection.wrap(
-				connection,
+				StatementObservingConnection.wrap( connection, getJdbcSessionContext().getStatementObserver() ),
 				getJdbcSessionContext().getStatementInspector()
 		);
 		persistenceContext = new ReactivePersistenceContextAdapter( super.getPersistenceContext() );
