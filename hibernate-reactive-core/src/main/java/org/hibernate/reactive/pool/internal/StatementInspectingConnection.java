@@ -101,6 +101,11 @@ public class StatementInspectingConnection implements ReactiveConnection {
 	}
 
 	@Override
+	public CompletionStage<Integer> updateSingleRowBatch(String sql, Object[] paramValues) {
+		return withInspectedSql( sql, inspected -> delegate.updateSingleRowBatch( inspected, paramValues ) );
+	}
+
+	@Override
 	public CompletionStage<Void> update(String sql, Object[] paramValues, boolean allowBatching, Expectation expectation) {
 		return withInspectedSql( sql, inspected -> delegate.update( inspected, paramValues, allowBatching, expectation ) );
 	}

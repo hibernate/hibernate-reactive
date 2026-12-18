@@ -86,7 +86,7 @@ public class BatchingConnection implements ReactiveConnection {
 			batchedExpectation = null;
 
 			if ( paramValues.size() == 1 ) {
-				return update( sql, paramValues.get( 0 ) )
+				return delegate.updateSingleRowBatch( sql, paramValues.get( 0 ) )
 						.thenAccept( rowCount -> expectation.verifyOutcome( rowCount, -1, sql ) );
 			}
 			else {
