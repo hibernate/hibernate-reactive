@@ -4,6 +4,17 @@
 # https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
 
 version: 2
+registries:
+  ibm-icr:
+    type: docker-registry
+    url: https://icr.io
+    username: dummy # Required by dependabot
+    password: dummy # Required by dependabot
+  oracle-container-registry:
+    type: docker-registry
+    url: https://container-registry.oracle.com
+    username: dummy # Required by dependabot
+    password: dummy # Required by dependabot
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -75,6 +86,9 @@ updates:
 
   # Dockerfiles in tooling/docker/, and database services we use for examples (MySQL and PostgreSQL)
   - package-ecosystem: "docker"
+    registries:
+      - ibm-icr
+      - oracle-container-registry
     directory: "/tooling/docker"
     target-branch: "main"
     schedule:
@@ -154,6 +168,9 @@ updates:
         update-types: [ "version-update:semver-major" ]
 
   - package-ecosystem: "docker"
+    registries:
+      - ibm-icr
+      - oracle-container-registry
     directory: "/tooling/docker"
     target-branch: "4.5"
     schedule:
@@ -233,6 +250,9 @@ updates:
         update-types: [ "version-update:semver-major" ]
 
   - package-ecosystem: "docker"
+    registries:
+      - ibm-icr
+      - oracle-container-registry
     directory: "/tooling/docker"
     target-branch: "3.4"
     schedule:
