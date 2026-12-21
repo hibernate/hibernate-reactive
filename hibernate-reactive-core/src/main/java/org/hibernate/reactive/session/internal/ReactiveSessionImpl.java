@@ -52,6 +52,7 @@ import org.hibernate.event.spi.LoadEventListener;
 import org.hibernate.event.spi.LockEvent;
 import org.hibernate.event.spi.MergeContext;
 import org.hibernate.event.spi.MergeEvent;
+import org.hibernate.event.spi.MergeEventListener;
 import org.hibernate.event.spi.PersistContext;
 import org.hibernate.event.spi.PersistEvent;
 import org.hibernate.event.spi.RefreshContext;
@@ -1195,8 +1196,15 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 	private <T> CompletionStage<T> fireMerge(MergeEvent event) {
 		checkNoUnresolvedActionsBeforeOperation();
 
+		// ORM registers a synchronous merge listener when Bean Validation is enabled.
 		return getFactory().getEventListenerGroups().eventListenerGroup_MERGE
-				.fireEventOnEachListener( event, (ReactiveMergeEventListener l) -> l::reactiveOnMerge )
+				.fireEventOnEachListener( event, (MergeEventListener listener) -> e -> {
+					if ( listener instanceof ReactiveMergeEventListener reactive ) {
+						return reactive.reactiveOnMerge( e );
+					}
+					listener.onMerge( e );
+					return voidFuture();
+				} )
 				.handle( CompletionStages::handle )
 				.thenCompose( handler -> {
 					final Throwable e = checkNoUnresolvedActionsAfterOperation( handler.getThrowable() );
@@ -1265,7 +1273,13 @@ public class ReactiveSessionImpl extends SessionImpl implements ReactiveSession,
 		pulseTransactionCoordinator();
 
 		return getFactory().getEventListenerGroups().eventListenerGroup_MERGE
-				.fireEventOnEachListener( event, copiedAlready,(ReactiveMergeEventListener l) -> l::reactiveOnMerge )
+				.fireEventOnEachListener( event, copiedAlready, (MergeEventListener listener) -> (e, context) -> {
+					if ( listener instanceof ReactiveMergeEventListener reactive ) {
+						return reactive.reactiveOnMerge( e, context );
+					}
+					listener.onMerge( e, context );
+					return voidFuture();
+				} )
 				.handle( CompletionStages::handle )
 				.thenCompose( handler -> {
 					delayedAfterCompletion();
