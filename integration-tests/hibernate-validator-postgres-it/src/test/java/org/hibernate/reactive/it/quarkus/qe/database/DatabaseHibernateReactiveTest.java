@@ -8,7 +8,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-
+import org.hibernate.cfg.Configuration;
+import org.hibernate.reactive.provider.Settings;
 
 import org.junit.jupiter.api.Test;
 
@@ -16,11 +17,18 @@ import io.smallrye.mutiny.Uni;
 import io.vertx.junit5.Timeout;
 import io.vertx.junit5.VertxTestContext;
 import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.groups.Default;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Timeout(value = 10, timeUnit = TimeUnit.MINUTES)
 public class DatabaseHibernateReactiveTest extends BaseReactiveIT {
+
+	@Override
+	protected void setProperties(Configuration configuration) {
+		super.setProperties( configuration );
+		configuration.setProperty( Settings.JAKARTA_MERGE_VALIDATION_GROUP, Default.class.getName() );
+	}
 
 	@Override
 	protected Collection<Class<?>> annotatedEntities() {
@@ -37,6 +45,32 @@ public class DatabaseHibernateReactiveTest extends BaseReactiveIT {
 			assertThat( e ).isInstanceOf( expectedException );
 			return (U) e;
 		} );
+	}
+
+	@Test
+	public void validateOnMerge(VertxTestContext context) {
+		final Author author = new Author();
+
+		// No flush, so only pre-merge validation can reject the author.
+		test( context, assertThrown( ConstraintViolationException.class, getMutinySessionFactory()
+				.withSession( session -> session.merge( author ) ) )
+				.invoke( e -> assertThat( e.getConstraintViolations() ).isNotEmpty()
+						.allSatisfy( violation -> assertThat( violation.getRootBean() ).isSameAs( author ) ) )
+		);
+	}
+
+	// Cascading to the author calls the listener overload that receives a MergeContext.
+	@Test
+	public void validateOnCascadedMerge(VertxTestContext context) {
+		final Author author = new Author();
+		final Book book = new Book( "Dune" );
+		book.setAuthor( author );
+
+		test( context, assertThrown( ConstraintViolationException.class, getMutinySessionFactory()
+				.withSession( session -> session.merge( book ) ) )
+				.invoke( e -> assertThat( e.getConstraintViolations() ).isNotEmpty()
+						.allSatisfy( violation -> assertThat( violation.getRootBean() ).isSameAs( author ) ) )
+		);
 	}
 
 	@Test

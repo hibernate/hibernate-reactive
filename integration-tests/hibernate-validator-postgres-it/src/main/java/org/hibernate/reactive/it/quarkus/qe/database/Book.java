@@ -15,6 +15,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import static jakarta.persistence.CascadeType.MERGE;
 
 @Entity
 @Table(name = "books")
@@ -30,7 +31,7 @@ public class Book {
 	private String title;
 
 	@NotNull
-	@ManyToOne
+	@ManyToOne(cascade = MERGE)
 	private Author author;
 
 	@Convert(converter = ISBNConverter.class)
