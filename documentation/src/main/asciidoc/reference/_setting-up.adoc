@@ -312,6 +312,9 @@ Every session of the factory calls `performingSql()` before it executes a statem
 with `-1` as the batch position, or once for each row of a batch, with the position of the row
 starting from `1`.
 The observer receives the SQL after the `StatementInspector`, if any.
+Like for the `StatementInspector`, the SQL contains the parameter markers of the database,
+for example `$1` on PostgreSQL, instead of `?`.
+The observer is called on the event loop: `performingSql()` must not block.
 
 == Logging information at startup
 
