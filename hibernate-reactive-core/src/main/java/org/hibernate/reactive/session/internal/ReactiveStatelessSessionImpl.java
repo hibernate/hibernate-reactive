@@ -129,6 +129,7 @@ import static org.hibernate.loader.internal.CacheLoadHelper.initializeCollection
 import static org.hibernate.pretty.MessageHelper.collectionInfoString;
 import static org.hibernate.pretty.MessageHelper.infoString;
 import static org.hibernate.proxy.HibernateProxy.extractLazyInitializer;
+import static org.hibernate.reactive.engine.internal.ReactiveTenantIdHelper.checkStoredTenantOwnership;
 import static org.hibernate.reactive.id.internal.IdentifierGeneration.castToIdentifierType;
 import static org.hibernate.reactive.logging.internal.LoggerFactory.make;
 import static org.hibernate.reactive.persister.entity.internal.ReactiveEntityPersister.forceInitialize;
@@ -516,6 +517,19 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 		final ReactiveEntityPersister persister = getEntityPersister( null, entity );
 		final Object id = persister.getIdentifier( entity, this );
 		TenantIdHelper.validateAssignedTenantId( entity, id, persister, this );
+		return changesOtherTables( persister )
+				? checkStoredTenantOwnership( id, persister, this ).thenCompose( v -> executeReactiveDelete( entity, id, persister ) )
+				: executeReactiveDelete( entity, id, persister );
+	}
+
+	/**
+	 * Without the tenant column, the changes to secondary tables and collection tables are not restricted to the tenant
+	 */
+	private static boolean changesOtherTables(EntityPersister persister) {
+		return persister.hasMultipleTables() || persister.hasOwnedCollections();
+	}
+
+	private CompletionStage<Void> executeReactiveDelete(Object entity, Object id, ReactiveEntityPersister persister) {
 		final Object version = persister.getVersion( entity );
 		if ( firePreDelete( entity, id, persister ) ) {
 			return voidFuture();
@@ -598,6 +612,12 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 		final ReactiveEntityPersister persister = getEntityPersister( null, entity );
 		final Object id = persister.getIdentifier( entity, this );
 		TenantIdHelper.validateAssignedTenantId( entity, id, persister, this );
+		return changesOtherTables( persister )
+				? checkStoredTenantOwnership( id, persister, this ).thenCompose( v -> executeReactiveUpdate( entity, id, persister ) )
+				: executeReactiveUpdate( entity, id, persister );
+	}
+
+	private CompletionStage<Void> executeReactiveUpdate(Object entity, Object id, ReactiveEntityPersister persister) {
 		final Object[] state = persister.getValues( entity );
 		final Object oldVersion = persister.isVersioned() ? persister.getVersion( entity ) : null;
 		if ( persister.isVersioned() ) {
@@ -643,7 +663,7 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 						firePreUpdate( descriptor, collection, id, entityName, entity );
 						final EventMonitor eventMonitor = getEventMonitor();
 						final DiagnosticEvent event = eventMonitor.beginCollectionRemoveEvent();
-						ReactiveCollectionPersister reactivePersister = (ReactiveCollectionPersister) persister;
+						ReactiveCollectionPersister reactivePersister = (ReactiveCollectionPersister) descriptor;
 						loop.then( () -> supplyStage( () -> reactivePersister
 								.reactiveRemove( id, this )
 								.thenCompose( v -> reactivePersister.reactiveRecreate( collection, id, this ) ) )

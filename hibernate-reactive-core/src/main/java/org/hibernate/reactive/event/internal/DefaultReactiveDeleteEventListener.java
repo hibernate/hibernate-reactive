@@ -14,6 +14,7 @@ import org.hibernate.bytecode.enhance.spi.LazyPropertyInitializer;
 import org.hibernate.bytecode.spi.BytecodeEnhancementMetadata;
 import org.hibernate.cascade.spi.CascadePoint;
 import org.hibernate.engine.internal.Nullability;
+import org.hibernate.engine.internal.TenantIdHelper;
 import org.hibernate.engine.spi.EntityEntry;
 import org.hibernate.engine.spi.EntityKey;
 import org.hibernate.engine.spi.PersistenceContext;
@@ -282,6 +283,8 @@ public class DefaultReactiveDeleteEventListener
 	 */
 	private boolean canBeDeletedWithoutLoading(EventSource source, EntityPersister persister) {
 		return source.getInterceptor() == EmptyInterceptor.INSTANCE
+				// the collections and the secondary tables are not restricted to the tenant
+				&& TenantIdHelper.tenantIdAttribute( persister ) == null
 				&& !persister.hasSubclasses() //TODO: should be unnecessary, using EntityPersister.getSubclassPropertyTypeClosure(), etc
 				&& !persister.hasCascadeDelete()
 				&& !persister.hasNaturalIdentifier()
