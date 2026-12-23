@@ -68,6 +68,7 @@ import org.hibernate.reactive.metamodel.mapping.internal.ReactiveSimpleNaturalId
 import org.hibernate.reactive.persister.state.internal.ReactiveSoftDeleteStateManagement;
 import org.hibernate.reactive.persister.state.internal.ReactiveStandardStateManagement;
 import org.hibernate.query.sqm.mutation.internal.SqmMutationStrategyHelper;
+import org.hibernate.reactive.loader.ast.internal.ReactiveTenantIdLoader;
 import org.hibernate.reactive.pool.ReactiveConnection;
 import org.hibernate.reactive.session.internal.ReactiveQueryExecutorLookup;
 import org.hibernate.reactive.sql.exec.internal.lock.ReactiveLockingHelper;
@@ -144,6 +145,11 @@ public interface ReactiveAbstractEntityPersister extends ReactiveEntityPersister
 	 * @see org.hibernate.reactive.engine.internal.UniqueKeyAssociations
 	 */
 	boolean hasUniqueKeyAssociations();
+
+	/**
+	 * @return the reactive version of {@link #getTenantIdLoader()}, or {@code null} if there isn't one
+	 */
+	ReactiveTenantIdLoader getReactiveTenantIdLoader();
 
 	default ReactiveConnection getReactiveConnection(SharedSessionContractImplementor session) {
 		return ReactiveQueryExecutorLookup.extract( session ).getReactiveConnection();
