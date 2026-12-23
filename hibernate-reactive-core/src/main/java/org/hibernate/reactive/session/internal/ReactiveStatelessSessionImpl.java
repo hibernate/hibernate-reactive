@@ -643,7 +643,7 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 						firePreUpdate( descriptor, collection, id, entityName, entity );
 						final EventMonitor eventMonitor = getEventMonitor();
 						final DiagnosticEvent event = eventMonitor.beginCollectionRemoveEvent();
-						ReactiveCollectionPersister reactivePersister = (ReactiveCollectionPersister) persister;
+						ReactiveCollectionPersister reactivePersister = (ReactiveCollectionPersister) descriptor;
 						loop.then( () -> supplyStage( () -> reactivePersister
 								.reactiveRemove( id, this )
 								.thenCompose( v -> reactivePersister.reactiveRecreate( collection, id, this ) ) )
