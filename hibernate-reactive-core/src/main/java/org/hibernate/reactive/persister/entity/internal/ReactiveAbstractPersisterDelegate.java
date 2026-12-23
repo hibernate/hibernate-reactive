@@ -50,6 +50,7 @@ import org.hibernate.reactive.loader.ast.internal.ReactiveMultiIdEntityLoaderSta
 import org.hibernate.reactive.loader.ast.internal.ReactiveSingleIdEntityLoaderProvidedQueryImpl;
 import org.hibernate.reactive.loader.ast.internal.ReactiveSingleIdEntityLoaderStandardImpl;
 import org.hibernate.reactive.loader.ast.internal.ReactiveSingleUniqueKeyEntityLoaderStandard;
+import org.hibernate.reactive.loader.ast.internal.ReactiveTenantIdLoader;
 import org.hibernate.reactive.loader.ast.spi.ReactiveMultiIdEntityLoader;
 import org.hibernate.reactive.loader.ast.spi.ReactiveNaturalIdLoader;
 import org.hibernate.reactive.loader.ast.spi.ReactiveSingleIdEntityLoader;
@@ -92,6 +93,8 @@ public class ReactiveAbstractPersisterDelegate {
 
 	private Boolean hasUniqueKeyAssociations;
 
+	private ReactiveTenantIdLoader tenantIdLoader;
+
 	public ReactiveAbstractPersisterDelegate(
 			final EntityPersister entityPersister,
 			final PersistentClass persistentClass,
@@ -111,6 +114,17 @@ public class ReactiveAbstractPersisterDelegate {
 			hasUniqueKeyAssociations = UniqueKeyAssociations.hasUniqueKeyAssociations( entityDescriptor.getAttributeMappings() );
 		}
 		return hasUniqueKeyAssociations;
+	}
+
+	/**
+	 * @return {@code null} if the entity doesn't have a tenant id outside the identifier
+	 */
+	public ReactiveTenantIdLoader getTenantIdLoader() {
+		// The table mappings aren't ready when the persister is created
+		if ( tenantIdLoader == null && entityDescriptor.getTenantIdLoader() != null ) {
+			tenantIdLoader = new ReactiveTenantIdLoader( entityDescriptor );
+		}
+		return tenantIdLoader;
 	}
 
 	public ReactiveSingleIdEntityLoader<?> buildSingleIdEntityLoader() {

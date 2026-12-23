@@ -45,6 +45,7 @@ import org.hibernate.persister.entity.UnionSubclassEntityPersister;
 import org.hibernate.property.access.spi.PropertyAccess;
 import org.hibernate.reactive.bythecode.spi.ReactiveBytecodeEnhancementMetadataPojoImplAdapter;
 import org.hibernate.reactive.loader.ast.internal.ReactiveSingleIdArrayLoadPlan;
+import org.hibernate.reactive.loader.ast.internal.ReactiveTenantIdLoader;
 import org.hibernate.reactive.loader.ast.spi.ReactiveSingleUniqueKeyEntityLoader;
 import org.hibernate.reactive.logging.internal.Log;
 import org.hibernate.reactive.logging.internal.LoggerFactory;
@@ -110,6 +111,11 @@ public class ReactiveUnionSubclassEntityPersister extends UnionSubclassEntityPer
 	@Override
 	public boolean hasUniqueKeyAssociations() {
 		return reactiveDelegate.hasUniqueKeyAssociations();
+	}
+
+	@Override
+	public ReactiveTenantIdLoader getReactiveTenantIdLoader() {
+		return reactiveDelegate.getTenantIdLoader();
 	}
 
 	@Override

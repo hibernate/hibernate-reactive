@@ -12,11 +12,13 @@ import java.util.function.Supplier;
 
 import org.hibernate.engine.jdbc.batch.spi.BatchKey;
 import org.hibernate.engine.jdbc.mutation.ParameterUsage;
+import org.hibernate.engine.jdbc.mutation.TableInclusionChecker;
 import org.hibernate.engine.jdbc.mutation.spi.MutationExecutorService;
 import org.hibernate.engine.internal.FilteredAssociationMutation;
 import org.hibernate.engine.spi.EntityEntry;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.engine.internal.TenantIdHelper;
+import org.hibernate.engine.spi.SessionImplementor;
 import org.hibernate.engine.spi.SharedSessionContractImplementor;
 import org.hibernate.generator.BeforeExecutionGenerator;
 import org.hibernate.generator.Generator;
@@ -29,7 +31,9 @@ import org.hibernate.persister.entity.mutation.AttributeAnalysis;
 import org.hibernate.persister.entity.mutation.AttributeInclusionChecker;
 import org.hibernate.persister.entity.mutation.EntityTableMapping;
 import org.hibernate.persister.entity.mutation.UpdateCoordinatorStandard;
+import org.hibernate.reactive.engine.internal.ReactiveTenantIdHelper;
 import org.hibernate.reactive.engine.jdbc.env.internal.ReactiveMutationExecutor;
+import org.hibernate.reactive.session.ReactiveConnectionSupplier;
 import org.hibernate.sql.ast.spi.model.MutationGroup;
 import org.hibernate.sql.ast.spi.model.TableMutation;
 import org.hibernate.sql.model.MutationOperationGroup;
@@ -413,15 +417,18 @@ public class ReactiveUpdateCoordinatorStandard extends UpdateCoordinatorStandard
 				mutationExecutor.getJdbcValueBindings(), dynamicUpdateGroup::getOperation );
 		bindTenantRestriction( session, mutationExecutor.getJdbcValueBindings(), dynamicUpdateGroup );
 
-		mutationExecutor.executeReactive(
+		// Like UpdateCoordinatorStandard#doDynamicUpdate: an optional table with only null values
+		// is included when it's dirty, so that its operation deletes the row
+		final TableInclusionChecker inclusionChecker = tableMapping -> tableMapping.isOptional()
+				&& !valuesAnalysis.getTablesWithNonNullValues().contains( tableMapping )
+				? dirtyAttributeIndexes == null || dirtyAttributeIndexes.length > 0
+				: valuesAnalysis.getTablesNeedingUpdate().contains( tableMapping );
+
+		checkTenantIdBeforeUpdate( id, dynamicUpdateGroup, inclusionChecker, session )
+				.thenCompose( v -> mutationExecutor.executeReactive(
 						entity,
 						valuesAnalysis,
-						// Like UpdateCoordinatorStandard#doDynamicUpdate: an optional table with only null values
-						// is included when it's dirty, so that its operation deletes the row
-						tableMapping -> tableMapping.isOptional()
-								&& !valuesAnalysis.getTablesWithNonNullValues().contains( tableMapping )
-								? dirtyAttributeIndexes == null || dirtyAttributeIndexes.length > 0
-								: valuesAnalysis.getTablesNeedingUpdate().contains( tableMapping ),
+						inclusionChecker,
 						(statementDetails, affectedRowCount, batchPosition) -> identifiedResultsCheck(
 								statementDetails,
 								affectedRowCount,
@@ -431,7 +438,7 @@ public class ReactiveUpdateCoordinatorStandard extends UpdateCoordinatorStandard
 								factory()
 						),
 						session
-				)
+				) )
 				.whenComplete( (o, throwable) -> mutationExecutor.release() )
 				.whenComplete( this::complete );
 		return null;
@@ -465,17 +472,56 @@ public class ReactiveUpdateCoordinatorStandard extends UpdateCoordinatorStandard
 				mutationExecutor.getJdbcValueBindings(), staticUpdateGroup::getOperation );
 		bindTenantRestriction( session, mutationExecutor.getJdbcValueBindings(), staticUpdateGroup );
 
-		mutationExecutor.executeReactive(
+		final TableInclusionChecker inclusionChecker = valuesAnalysis.getTablesNeedingUpdate()::contains;
+		checkTenantIdBeforeUpdate( id, staticUpdateGroup, inclusionChecker, session )
+				.thenCompose( v -> mutationExecutor.executeReactive(
 						entity,
 						valuesAnalysis,
-						valuesAnalysis.getTablesNeedingUpdate()::contains,
+						inclusionChecker,
 						(statementDetails, affectedRowCount, batchPosition)
 								-> identifiedResultsCheck( statementDetails, affectedRowCount, batchPosition, entityPersister(), id, factory() ),
 						session
-				)
+				) )
 				.whenComplete( (o, throwable) -> mutationExecutor.release() )
 				.whenComplete( this::complete );
 		return null;
+	}
+
+	/**
+	 * The updates of the tables without the tenant column are not restricted to the tenant:
+	 * check the stored row first, unless the update of the identifier table already does it.
+	 *
+	 * @see UpdateCoordinatorStandard
+	 */
+	private CompletionStage<Void> checkTenantIdBeforeUpdate(
+			Object id,
+			MutationOperationGroup group,
+			TableInclusionChecker inclusionChecker,
+			SharedSessionContractImplementor session) {
+		final EntityPersister persister = entityPersister();
+		// The stateless session checks the stored row before it calls the coordinator
+		if ( !( session instanceof SessionImplementor ) || !TenantIdHelper.needsMultiTableUpdateCheck( persister, session ) ) {
+			return voidFuture();
+		}
+		final String tenantTable = persister.physicalTableNameForMutation(
+				TenantIdHelper.tenantIdAttribute( persister ).getSelectable( 0 )
+		);
+		boolean updatesOtherTable = false;
+		for ( int i = 0; i < group.getNumberOfOperations(); i++ ) {
+			final MutationOperation operation = group.getOperation( i );
+			if ( inclusionChecker.include( operation.getTableDetails() ) ) {
+				// The executor runs and checks the update of the identifier table before the others
+				if ( operation.getTableDetails().isIdentifierTable() && TenantIdHelper.checksTenantId( persister, operation ) ) {
+					return voidFuture();
+				}
+				updatesOtherTable |= !tenantTable.equals( operation.getTableDetails().getTableName() );
+			}
+		}
+		// The pending batch could contain changes to the row we have to check
+		return updatesOtherTable
+				? ( (ReactiveConnectionSupplier) session ).getReactiveConnection().executeBatch()
+						.thenCompose( v -> ReactiveTenantIdHelper.checkStoredTenantOwnership( id, persister, session ) )
+				: voidFuture();
 	}
 
 	/**
