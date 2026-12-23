@@ -41,6 +41,7 @@ import org.hibernate.persister.entity.JoinedSubclassEntityPersister;
 import org.hibernate.property.access.spi.PropertyAccess;
 import org.hibernate.reactive.bythecode.spi.ReactiveBytecodeEnhancementMetadataPojoImplAdapter;
 import org.hibernate.reactive.loader.ast.internal.ReactiveSingleIdArrayLoadPlan;
+import org.hibernate.reactive.loader.ast.internal.ReactiveTenantIdLoader;
 import org.hibernate.reactive.loader.ast.spi.ReactiveSingleUniqueKeyEntityLoader;
 import org.hibernate.reactive.logging.internal.Log;
 import org.hibernate.reactive.metamodel.mapping.internal.ReactiveRuntimeModelCreationContext;
@@ -108,6 +109,11 @@ public class ReactiveJoinedSubclassEntityPersister extends JoinedSubclassEntityP
 	@Override
 	public boolean hasUniqueKeyAssociations() {
 		return reactiveDelegate.hasUniqueKeyAssociations();
+	}
+
+	@Override
+	public ReactiveTenantIdLoader getReactiveTenantIdLoader() {
+		return reactiveDelegate.getTenantIdLoader();
 	}
 
 	@Override
