@@ -77,6 +77,6 @@ public class ReactiveEntityFetchJoinedImpl extends EntityFetchJoinedImpl {
 		if ( fetch instanceof NonAggregatedIdentifierMappingFetch nonAggregatedFetch ) {
 			return new ReactiveNonAggregatedIdentifierMappingFetch( nonAggregatedFetch );
 		}
-		return fetch;
+		return ReactiveEmbeddableFetchImpl.convertIfNeeded( fetch );
 	}
 }

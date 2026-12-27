@@ -36,6 +36,24 @@ public class ReactiveEmbeddableFetchImpl extends EmbeddableFetchImpl {
 		super( original );
 	}
 
+	public static Fetch convertIfNeeded(Fetch fetch) {
+		if ( fetch instanceof EmbeddableFetchImpl embeddable && !( fetch instanceof ReactiveEmbeddableFetchImpl )
+				&& hasSelectFetch( embeddable ) ) {
+			return new ReactiveEmbeddableFetchImpl( embeddable );
+		}
+		return fetch;
+	}
+
+	private static boolean hasSelectFetch(EmbeddableFetchImpl embeddable) {
+		for ( Fetch nested : embeddable.getFetches() ) {
+			if ( nested instanceof EntityFetchSelectImpl
+					|| nested instanceof EmbeddableFetchImpl component && hasSelectFetch( component ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	@Override
 	public EmbeddableInitializer<?> createInitializer(InitializerParent<?> parent, AssemblerCreationState creationState) {
 		return new ReactiveEmbeddableInitializerImpl( this, getDiscriminatorFetch(), getNullIndicatorResult(), parent, creationState, true );

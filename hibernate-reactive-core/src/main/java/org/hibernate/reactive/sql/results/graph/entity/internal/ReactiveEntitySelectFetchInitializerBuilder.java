@@ -20,9 +20,6 @@ import org.hibernate.sql.results.graph.InitializerParent;
 import org.hibernate.sql.results.graph.embeddable.EmbeddableInitializer;
 import org.hibernate.sql.results.graph.embeddable.internal.EmbeddableForeignKeyResultImpl;
 import org.hibernate.sql.results.graph.entity.EntityInitializer;
-import org.hibernate.sql.results.graph.entity.internal.BatchEntityInsideEmbeddableSelectFetchInitializer;
-import org.hibernate.sql.results.graph.entity.internal.BatchEntitySelectFetchInitializer;
-import org.hibernate.sql.results.graph.entity.internal.BatchInitializeEntitySelectFetchInitializer;
 
 /**
  * @see org.hibernate.sql.results.graph.entity.internal.EntitySelectFetchInitializerBuilder
@@ -67,32 +64,9 @@ public class ReactiveEntitySelectFetchInitializerBuilder {
 						creationState
 				);
 			case BATCH_LOAD:
-				if ( parent.isEmbeddableInitializer() ) {
-					return new BatchEntityInsideEmbeddableSelectFetchInitializer(
-							parent,
-							fetchedAttribute,
-							navigablePath,
-							entityPersister,
-							keyResult,
-							affectedByFilter,
-							fetchOptions,
-							creationState
-					);
-				}
-				else {
-					return new BatchEntitySelectFetchInitializer(
-							parent,
-							fetchedAttribute,
-							navigablePath,
-							entityPersister,
-							keyResult,
-							affectedByFilter,
-							fetchOptions,
-							creationState
-					);
-				}
 			case BATCH_INITIALIZE:
-				return new BatchInitializeEntitySelectFetchInitializer(
+				return new ReactiveBatchEntitySelectFetchInitializer(
+						batchMode == BatchMode.BATCH_INITIALIZE,
 						parent,
 						fetchedAttribute,
 						navigablePath,

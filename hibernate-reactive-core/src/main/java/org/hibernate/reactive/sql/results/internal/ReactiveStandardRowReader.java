@@ -417,6 +417,18 @@ public class ReactiveStandardRowReader<R> implements ReactiveRowReader<R> {
 		}
 	}
 
+	@Override
+	public CompletionStage<Void> reactiveFinishUp(RowProcessingState rowProcessingState) {
+		return loop( 0, initializers.length, i -> {
+			final var initializer = initializers[i];
+			if ( initializer instanceof ReactiveInitializer<InitializerData> reactiveInitializer ) {
+				return reactiveInitializer.reactiveEndLoading( initializersData[i] );
+			}
+			initializer.endLoading( initializersData[i] );
+			return voidFuture();
+		} );
+	}
+
 	enum ComponentType {
 		BOOLEAN( boolean.class ),
 		BYTE( byte.class ),
