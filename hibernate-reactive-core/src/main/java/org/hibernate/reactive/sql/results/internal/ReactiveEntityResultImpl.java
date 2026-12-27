@@ -7,6 +7,7 @@ package org.hibernate.reactive.sql.results.internal;
 import org.hibernate.annotations.NotFoundAction;
 import org.hibernate.engine.FetchTiming;
 import org.hibernate.metamodel.mapping.EntityValuedModelPart;
+import org.hibernate.reactive.sql.results.graph.embeddable.internal.ReactiveEmbeddableFetchImpl;
 import org.hibernate.reactive.sql.results.graph.embeddable.internal.ReactiveNonAggregatedIdentifierMappingFetch;
 import org.hibernate.reactive.sql.results.graph.entity.internal.ReactiveEntityAssembler;
 import org.hibernate.reactive.sql.results.graph.entity.internal.ReactiveEntityInitializerImpl;
@@ -80,6 +81,6 @@ public class ReactiveEntityResultImpl extends EntityResultImpl {
 		if ( fetch instanceof NonAggregatedIdentifierMappingFetch nonAggregatedFetch ) {
 			return new ReactiveNonAggregatedIdentifierMappingFetch( nonAggregatedFetch );
 		}
-		return fetch;
+		return ReactiveEmbeddableFetchImpl.convertIfNeeded( fetch );
 	}
 }
