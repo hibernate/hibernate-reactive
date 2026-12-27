@@ -35,8 +35,8 @@ public class ReactiveSingleResultConsumer<T> implements ReactiveResultsConsumer<
 						.reactiveReadRow( rowProcessingState, processingOptions )
 						.thenCompose( result -> {
 							rowProcessingState.finishRowProcessing( true );
-							rowReader.finishUp( rowProcessingState );
-							return finishUp( session, jdbcValuesSourceProcessingState, result );
+							return rowReader.reactiveFinishUp( rowProcessingState )
+									.thenCompose( v -> finishUp( session, jdbcValuesSourceProcessingState, result ) );
 						} )
 				);
 	}

@@ -78,6 +78,17 @@ public class ReactiveEmbeddableInitializerImpl extends EmbeddableInitializerImpl
 	}
 
 	@Override
+	public CompletionStage<Void> reactiveResolveKey(EmbeddableInitializerData data) {
+		if ( isPartOfKey() ) {
+			return ReactiveInitializer.super.reactiveResolveKey( data );
+		}
+		// An ordinary embeddable may also contain ORM initializers for lazy associations.
+		// Resolving its keys does not require assembling the component yet.
+		super.resolveKey( data );
+		return voidFuture();
+	}
+
+	@Override
 	public CompletionStage<Void> reactiveResolveInstance(EmbeddableInitializerData data) {
 		if ( data.getState() != State.KEY_RESOLVED ) {
 			return voidFuture();

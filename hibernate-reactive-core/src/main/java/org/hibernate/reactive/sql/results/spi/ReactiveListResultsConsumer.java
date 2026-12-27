@@ -116,8 +116,8 @@ public class ReactiveListResultsConsumer<R> implements ReactiveResultsConsumer<L
 			ReactiveRowProcessingState rowProcessingState,
 			JdbcValuesSourceProcessingStateStandardImpl jdbcValuesSourceProcessingState,
 			Results<R> results, int[] readRows, QueryOptions queryOptions) {
-		rowReader.finishUp( rowProcessingState );
-		return finishUp( readRows[0] > 1, rowProcessingState.getSession(), jdbcValuesSourceProcessingState )
+		return rowReader.reactiveFinishUp( rowProcessingState )
+				.thenCompose( v -> finishUp( readRows[0] > 1, rowProcessingState.getSession(), jdbcValuesSourceProcessingState ) )
 				.thenApply( v -> {
 					final ResultListTransformer<R> resultListTransformer = (ResultListTransformer<R>) queryOptions.getResultListTransformer();
 					return resultListTransformer != null

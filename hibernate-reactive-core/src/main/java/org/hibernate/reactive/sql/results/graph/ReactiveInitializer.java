@@ -13,17 +13,13 @@ import org.hibernate.sql.results.graph.Initializer;
 import org.hibernate.sql.results.graph.InitializerData;
 import org.hibernate.sql.results.jdbc.spi.RowProcessingState;
 
+import static org.hibernate.reactive.util.internal.CompletionStages.voidFuture;
 
 /**
  * @see org.hibernate.sql.results.graph.Initializer
  */
 @Incubating(since = "2.0")
-public interface ReactiveInitializer<Data extends InitializerData> {
-
-	/**
-	 * The current data of this initializer.
-	 */
-	Data getData(RowProcessingState rowProcessingState);
+public interface ReactiveInitializer<Data extends InitializerData> extends Initializer<Data> {
 
 	CompletionStage<Void> reactiveResolveInstance(Data data);
 
@@ -62,5 +58,8 @@ public interface ReactiveInitializer<Data extends InitializerData> {
 			BiFunction<ReactiveInitializer<?>, RowProcessingState, CompletionStage<Void>> consumer,
 			InitializerData data);
 
-	Object getResolvedInstance(Data data);
+	default CompletionStage<Void> reactiveEndLoading(Data data) {
+		endLoading( data );
+		return voidFuture();
+	}
 }
