@@ -94,7 +94,7 @@ public class MutinySessionFactoryImpl implements Mutiny.SessionFactory, Implemen
 
 	@Override
 	public Mutiny.Session createSession(String tenantId) {
-		final StatefulOptions options = options();
+		final StatefulOptions options = options( tenantId );
 		ReactiveConnectionPool pool = delegate.getServiceRegistry().getService( ReactiveConnectionPool.class );
 		ReactiveSession sessionImpl = new ReactiveSessionImpl( delegate, options, pool.getProxyConnection( tenantId ) );
 		return new MutinySessionImpl( sessionImpl, this );
@@ -107,7 +107,7 @@ public class MutinySessionFactoryImpl implements Mutiny.SessionFactory, Implemen
 
 	@Override
 	public Mutiny.StatelessSession createStatelessSession(String tenantId) {
-		final StatelessOptions options = statelessOptions();
+		final StatelessOptions options = statelessOptions( tenantId );
 		ReactiveConnectionPool pool = delegate.getServiceRegistry().getService( ReactiveConnectionPool.class );
 		ReactiveStatelessSession sessionImpl = new ReactiveStatelessSessionImpl( delegate, options, pool.getProxyConnection( tenantId ) );
 		return new MutinyStatelessSessionImpl( sessionImpl, this );

@@ -82,7 +82,7 @@ public class StageSessionFactoryImpl implements Stage.SessionFactory, Implemento
 
 	@Override
 	public Stage.Session createSession(String tenantId) {
-		final StatefulOptions options = options();
+		final StatefulOptions options = options( tenantId );
 		ReactiveConnectionPool pool = delegate.getServiceRegistry().getService( ReactiveConnectionPool.class );
 		ReactiveSessionImpl sessionImpl = new ReactiveSessionImpl( delegate, options, pool.getProxyConnection( tenantId ) );
 		return new StageSessionImpl( sessionImpl );
@@ -95,7 +95,7 @@ public class StageSessionFactoryImpl implements Stage.SessionFactory, Implemento
 
 	@Override
 	public Stage.StatelessSession createStatelessSession(String tenantId) {
-		final StatelessOptions options = statelessOptions();
+		final StatelessOptions options = statelessOptions( tenantId );
 		ReactiveConnectionPool pool = delegate.getServiceRegistry().getService( ReactiveConnectionPool.class );
 		ReactiveStatelessSession sessionImpl = new ReactiveStatelessSessionImpl( delegate, options, pool.getProxyConnection( tenantId ) );
 		return new StageStatelessSessionImpl( sessionImpl );
