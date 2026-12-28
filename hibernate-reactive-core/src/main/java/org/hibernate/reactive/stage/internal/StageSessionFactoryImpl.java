@@ -243,7 +243,7 @@ public class StageSessionFactoryImpl implements Stage.SessionFactory, Implemento
 		}
 		else {
 			LOG.debugf( "No existing open Stage.StatelessSession was found in the current Vert.x context for current tenant '%s': opening a new instance", tenantId );
-			return executeInContext( v -> withSession( openStatelessSession( tenantId ), work, contextKeyForStatelessSession ) );
+			return executeInContext( v -> withSession( openStatelessSession( tenantId ), work, key ) );
 		}
 	}
 
