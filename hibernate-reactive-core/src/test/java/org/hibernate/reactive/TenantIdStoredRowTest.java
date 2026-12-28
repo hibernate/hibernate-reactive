@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletionStage;
 
+import org.hibernate.PropertyValueException;
 import org.hibernate.StaleObjectStateException;
 import org.hibernate.annotations.TenantId;
 import org.hibernate.binder.internal.TenantIdBinder;
@@ -34,6 +35,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.SecondaryTable;
 import jakarta.persistence.Table;
@@ -65,10 +68,11 @@ public class TenantIdStoredRowTest extends BaseReactiveTest {
 	private Document document;
 	private Album album;
 	private Page page;
+	private Movie movie;
 
 	@Override
 	protected Collection<Class<?>> annotatedEntities() {
-		return List.of( Document.class, Album.class, Page.class );
+		return List.of( Document.class, Album.class, Page.class, Media.class, Movie.class );
 	}
 
 	@Override
@@ -90,8 +94,9 @@ public class TenantIdStoredRowTest extends BaseReactiveTest {
 		document = new Document( 1L, MINE, "Title", "Text" );
 		album = new Album( 2L, MINE, "Rock", "Jazz" );
 		page = new Page( new PageId( 4L, 5 ), MINE, "Text" );
+		movie = new Movie( 6L, MINE, "Title", "Director" );
 		test( context, getSessionFactory()
-				.withTransaction( MINE, (s, t) -> s.persist( document, album, page ) )
+				.withTransaction( MINE, (s, t) -> s.persist( document, album, page, movie ) )
 				.thenAccept( v -> sqlTracker.clear() )
 		);
 	}
@@ -134,16 +139,139 @@ public class TenantIdStoredRowTest extends BaseReactiveTest {
 
 	@Test
 	public void statelessUpdateAllWithRowOfOtherTenant(VertxTestContext context) {
-		final Document yours = new Document( 3L, YOURS, "Yours", "Text" );
-		final Document changed = new Document( 3L, YOURS, "Yours", "Changed" );
+		final Album yours = new Album( 3L, YOURS, "Pop" );
+		final Album changed = new Album( 3L, YOURS, "Changed" );
 		test( context, getSessionFactory()
 				.withTransaction( YOURS, (s, t) -> s.persist( yours ) )
-				// The check of the second entity executes the pending batch with the update of the first one
+				// The update of an album only changes the collection table: nothing else can detect the other tenant.
+				// The check of the second entity executes the pending batch with the changes to the first one.
 				.thenCompose( v -> getSessionFactory().withStatelessTransaction( YOURS, (s, t) -> assertStale(
-						s.updateMultiple( List.of( changed, new Document( 1L, YOURS, "Changed", "Changed" ) ) )
+						s.updateMultiple( List.of( changed, new Album( 2L, YOURS, "Changed" ) ) )
 				) ) )
+				.thenCompose( v -> assertStored( Album.class, 2L, album ) )
+				.thenCompose( v -> assertStored( Album.class, 3L, changed ) )
+		);
+	}
+
+	@Test
+	public void statelessUpsertSecondaryTableOfOtherTenant(VertxTestContext context) {
+		test( context, getSessionFactory()
+				.withStatelessTransaction( YOURS, (s, t) -> assertStale( s.upsert( new Document( 1L, YOURS, "Changed", "Changed" ) ) ) )
+				.thenAccept( v -> assertOnlyUpsertChecks() )
 				.thenCompose( v -> assertStored( Document.class, 1L, document ) )
-				.thenCompose( v -> assertStored( Document.class, 3L, changed ) )
+		);
+	}
+
+	@Test
+	public void statelessUpsertCollectionOfOtherTenant(VertxTestContext context) {
+		test( context, getSessionFactory()
+				.withStatelessTransaction( YOURS, (s, t) -> assertStale( s.upsert( new Album( 2L, YOURS, "Changed" ) ) ) )
+				.thenAccept( v -> assertOnlyUpsertChecks() )
+				.thenCompose( v -> assertStored( Album.class, 2L, album ) )
+		);
+	}
+
+	@Test
+	public void statelessUpsertJoinedSubclassOfOtherTenant(VertxTestContext context) {
+		test( context, getSessionFactory()
+				.withStatelessTransaction( YOURS, (s, t) -> assertStale( s.upsert( new Movie( 6L, YOURS, "Changed", "Changed" ) ) ) )
+				.thenAccept( v -> assertOnlyUpsertChecks() )
+				.thenCompose( v -> assertStored( Movie.class, 6L, movie ) )
+		);
+	}
+
+	@Test
+	public void statelessUpsertWithCompositeId(VertxTestContext context) {
+		final Page changed = new Page( page.id, MINE, "Changed" );
+		test( context, getSessionFactory()
+				.withStatelessTransaction( YOURS, (s, t) -> assertStale( s.upsert( new Page( page.id, YOURS, "Changed" ) ) ) )
+				.thenAccept( v -> assertOnlyUpsertChecks() )
+				.thenCompose( v -> assertStored( Page.class, page.id, page ) )
+				.thenCompose( v -> getSessionFactory().withStatelessTransaction( MINE, (s, t) -> s.upsert( changed ) ) )
+				.thenCompose( v -> assertStored( Page.class, page.id, changed ) )
+		);
+	}
+
+	@Test
+	public void statelessUpsertWithoutTransaction(VertxTestContext context) {
+		test( context, getSessionFactory()
+				.withStatelessSession( YOURS, s -> assertStale( s.upsert( new Album( 2L, YOURS, "Changed" ) ) ) )
+				.thenAccept( v -> assertOnlyUpsertChecks() )
+				.thenCompose( v -> assertStored( Album.class, 2L, album ) )
+		);
+	}
+
+	@Test
+	public void statelessUpsertMultipleWithRowOfOtherTenant(VertxTestContext context) {
+		final Album added = new Album( 3L, YOURS, "Pop" );
+		test( context, getSessionFactory()
+				.withStatelessTransaction( YOURS, (s, t) -> assertStale(
+						s.upsertMultiple( List.of( added, new Album( 2L, YOURS, "Changed" ) ) )
+				) )
+				.thenCompose( v -> assertStored( Album.class, 2L, album ) )
+				.thenCompose( v -> assertStored( Album.class, 3L, added ) )
+		);
+	}
+
+	@Test
+	public void statelessUpsertOfSameTenant(VertxTestContext context) {
+		final Document changedDocument = new Document( 1L, MINE, "Changed", "Changed" );
+		final Album changedAlbum = new Album( 2L, MINE, "Changed" );
+		final Movie changedMovie = new Movie( 6L, MINE, "Changed", "Changed" );
+		test( context, getSessionFactory()
+				.withStatelessTransaction( MINE, (s, t) -> s
+						.upsertMultiple( List.of( changedDocument, changedAlbum, changedMovie ) ) )
+				// The row belongs to the tenant: it's not necessary to check if it exists
+				.thenAccept( v -> assertThat( selects() ).hasSize( 3 ) )
+				.thenCompose( v -> assertStored( Document.class, 1L, changedDocument ) )
+				.thenCompose( v -> assertStored( Album.class, 2L, changedAlbum ) )
+				.thenCompose( v -> assertStored( Movie.class, 6L, changedMovie ) )
+		);
+	}
+
+	@Test
+	public void statelessUpsertOfMissingRow(VertxTestContext context) {
+		// Without the tenant id: the session sets it
+		final Document addedDocument = new Document( 11L, null, "Title", "Text" );
+		final Album addedAlbum = new Album( 12L, null, "Pop" );
+		final Movie addedMovie = new Movie( 16L, null, "Title", "Director" );
+		test( context, getSessionFactory()
+				.withStatelessTransaction( YOURS, (s, t) -> s
+						.upsertMultiple( List.of( addedDocument, addedAlbum, addedMovie ) ) )
+				.thenAccept( v -> {
+					assertThat( selects() ).hasSize( 6 );
+					assertThat( List.of( addedDocument.tenantId, addedAlbum.tenantId, addedMovie.tenantId ) )
+							.containsOnly( YOURS );
+				} )
+				.thenCompose( v -> getSessionFactory().withSession( YOURS, s -> s
+						.find( Document.class, 11L )
+						.thenAccept( found -> assertThat( found ).isEqualTo( addedDocument ) )
+						.thenCompose( vv -> s.find( Album.class, 12L ) )
+						.thenAccept( found -> assertThat( found ).isEqualTo( addedAlbum ) )
+						.thenCompose( vv -> s.find( Movie.class, 16L ) )
+						.thenAccept( found -> assertThat( found ).isEqualTo( addedMovie ) ) ) )
+		);
+	}
+
+	@Test
+	public void statelessUpsertWithOtherTenantId(VertxTestContext context) {
+		test( context, assertThrown(
+				PropertyValueException.class,
+				getSessionFactory().withStatelessTransaction( YOURS, (s, t) -> s.upsert( new Album( 12L, MINE, "Pop" ) ) )
+		)
+				.thenAccept( v -> assertThat( sqlTracker.getLoggedQueries() ).isEmpty() )
+				.thenCompose( v -> assertStored( Album.class, 12L, null ) )
+		);
+	}
+
+	@Test
+	public void statelessUpsertOfRootTenant(VertxTestContext context) {
+		final Album changed = new Album( 2L, MINE, "Changed" );
+		test( context, getSessionFactory()
+				.withStatelessTransaction( s -> s.upsert( changed ) )
+				// The root tenant can change the rows of every tenant
+				.thenAccept( v -> assertThat( selects() ).isEmpty() )
+				.thenCompose( v -> assertStored( Album.class, 2L, changed ) )
 		);
 	}
 
@@ -283,6 +411,8 @@ public class TenantIdStoredRowTest extends BaseReactiveTest {
 	public void removeReferenceOfSameTenant(VertxTestContext context) {
 		test( context, getSessionFactory()
 				.withTransaction( MINE, (s, t) -> s.remove( s.getReference( Album.class, 2L ) ) )
+				// The entity is loaded first, to know if it belongs to the tenant
+				.thenAccept( v -> assertThat( selects() ).hasSize( 1 ) )
 				.thenCompose( v -> assertStored( Album.class, 2L, null ) )
 		);
 	}
@@ -311,6 +441,13 @@ public class TenantIdStoredRowTest extends BaseReactiveTest {
 
 	private static void assertOnlyOwnershipCheck() {
 		assertThat( sqlTracker.getLoggedQueries() ).hasSize( 1 ).isEqualTo( selects() );
+	}
+
+	/**
+	 * An upsert also checks if the row exists, because a missing row is not an error
+	 */
+	private static void assertOnlyUpsertChecks() {
+		assertThat( sqlTracker.getLoggedQueries() ).hasSize( 2 ).isEqualTo( selects() );
 	}
 
 	private static List<String> selects() {
@@ -455,6 +592,62 @@ public class TenantIdStoredRowTest extends BaseReactiveTest {
 		@Override
 		public String toString() {
 			return id + ":" + tenantId + ":" + text;
+		}
+	}
+
+	@Entity(name = "Media")
+	@Table(name = "TenantIdMedia")
+	@Inheritance(strategy = InheritanceType.JOINED)
+	public static class Media {
+		@Id
+		Long id;
+
+		@TenantId
+		String tenantId;
+
+		String title;
+
+		public Media() {
+		}
+
+		public Media(Long id, String tenantId, String title) {
+			this.id = id;
+			this.tenantId = tenantId;
+			this.title = title;
+		}
+	}
+
+	/**
+	 * An entity with the tenant id in the table of the superclass
+	 */
+	@Entity(name = "Movie")
+	@Table(name = "TenantIdMovie")
+	public static class Movie extends Media {
+		String director;
+
+		public Movie() {
+		}
+
+		public Movie(Long id, String tenantId, String title, String director) {
+			super( id, tenantId, title );
+			this.director = director;
+		}
+
+		@Override
+		public boolean equals(Object o) {
+			return o instanceof Movie other
+					&& Objects.equals( title, other.title )
+					&& Objects.equals( director, other.director );
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash( title, director );
+		}
+
+		@Override
+		public String toString() {
+			return id + ":" + tenantId + ":" + title + ":" + director;
 		}
 	}
 
