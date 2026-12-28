@@ -116,6 +116,8 @@ import static java.lang.invoke.MethodHandles.lookup;
 import static java.util.function.Function.identity;
 import static org.hibernate.engine.internal.ManagedTypeHelper.asPersistentAttributeInterceptable;
 import static org.hibernate.engine.internal.ManagedTypeHelper.isPersistentAttributeInterceptable;
+import static org.hibernate.engine.internal.TenantIdHelper.MissingRowPolicy.ALLOW;
+import static org.hibernate.engine.internal.TenantIdHelper.MissingRowPolicy.THROW;
 import static org.hibernate.engine.internal.Versioning.incrementVersion;
 import static org.hibernate.engine.internal.Versioning.seedVersion;
 import static org.hibernate.engine.internal.Versioning.setVersion;
@@ -518,7 +520,7 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 		final Object id = persister.getIdentifier( entity, this );
 		TenantIdHelper.validateAssignedTenantId( entity, id, persister, this );
 		return changesOtherTables( persister )
-				? checkStoredTenantOwnership( id, persister, this ).thenCompose( v -> executeReactiveDelete( entity, id, persister ) )
+				? checkStoredTenantOwnership( id, persister, this, THROW ).thenCompose( v -> executeReactiveDelete( entity, id, persister ) )
 				: executeReactiveDelete( entity, id, persister );
 	}
 
@@ -613,7 +615,7 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 		final Object id = persister.getIdentifier( entity, this );
 		TenantIdHelper.validateAssignedTenantId( entity, id, persister, this );
 		return changesOtherTables( persister )
-				? checkStoredTenantOwnership( id, persister, this ).thenCompose( v -> executeReactiveUpdate( entity, id, persister ) )
+				? checkStoredTenantOwnership( id, persister, this, THROW ).thenCompose( v -> executeReactiveUpdate( entity, id, persister ) )
 				: executeReactiveUpdate( entity, id, persister );
 	}
 
@@ -740,6 +742,14 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 		final ReactiveEntityPersister persister = getEntityPersister( null, entity );
 		final Object id = idToUpsert( entity, persister );
 		final Object[] state = persister.getValues( entity );
+		return changesOtherTables( persister )
+				// A missing row is not an error: the upsert inserts it
+				? checkStoredTenantOwnership( id, persister, this, ALLOW )
+						.thenCompose( v -> executeReactiveUpsert( entity, id, state, persister ) )
+				: executeReactiveUpsert( entity, id, state, persister );
+	}
+
+	private CompletionStage<Void> executeReactiveUpsert(Object entity, Object id, Object[] state, ReactiveEntityPersister persister) {
 		if ( firePreUpsert( entity, id, state, persister ) ) {
 			return voidFuture();
 		}

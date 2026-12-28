@@ -21,8 +21,8 @@ import org.hibernate.sql.SimpleSelect;
 import org.hibernate.temporal.TemporalTableStrategy;
 
 /**
- * A reactive version of {@link org.hibernate.loader.ast.internal.TenantIdLoader}, limited to the query
- * that checks if the stored row of an entity belongs to the tenant of the session.
+ * A reactive version of {@link org.hibernate.loader.ast.internal.TenantIdLoader}, limited to the queries
+ * that check if the stored row of an entity exists and belongs to the tenant of the session.
  * <p>
  * Hibernate ORM doesn't expose the SQL of its loader, so we have to generate it again.
  */
@@ -30,14 +30,16 @@ public class ReactiveTenantIdLoader {
 
 	private final EntityPersister persister;
 	private final SelectableMapping tenantIdColumn;
+	private final String ownerSql;
 	private final String tenantSql;
 	private final String lockedTenantSql;
 
 	public ReactiveTenantIdLoader(EntityPersister persister) {
 		this.persister = persister;
 		this.tenantIdColumn = persister.getTenantIdMapping().getAttributeMapping().getSelectable( 0 );
-		this.tenantSql = createSql( LockMode.NONE );
-		this.lockedTenantSql = createSql( LockMode.PESSIMISTIC_WRITE );
+		this.ownerSql = createSql( false, LockMode.NONE );
+		this.tenantSql = createSql( true, LockMode.NONE );
+		this.lockedTenantSql = createSql( true, LockMode.PESSIMISTIC_WRITE );
 	}
 
 	/**
@@ -63,6 +65,20 @@ public class ReactiveTenantIdLoader {
 				.thenApply( ReactiveTenantIdLoader::hasRow );
 	}
 
+	/**
+	 * @return {@code true} if there is a row with the identifier, whatever its tenant is
+	 *
+	 * @see org.hibernate.loader.ast.internal.TenantIdLoader#rowExists(Object, SharedSessionContractImplementor)
+	 */
+	public CompletionStage<Boolean> reactiveRowExists(Object id, SharedSessionContractImplementor session) {
+		final Object[] params = PreparedStatementAdaptor.bind(
+				statement -> persister.getIdentifierType().nullSafeSet( statement, id, 1, session )
+		);
+		return ( (ReactiveConnectionSupplier) session ).getReactiveConnection()
+				.selectJdbc( ownerSql, params )
+				.thenApply( ReactiveTenantIdLoader::hasRow );
+	}
+
 	private static boolean hasRow(ResultSet resultSet) {
 		try {
 			return resultSet.next();
@@ -76,7 +92,7 @@ public class ReactiveTenantIdLoader {
 	/**
 	 * @see org.hibernate.loader.ast.internal.TenantIdLoader#createSql(boolean, boolean)
 	 */
-	private String createSql(LockMode lockMode) {
+	private String createSql(boolean restrictTenant, LockMode lockMode) {
 		final String tableName = persister.physicalTableNameForMutation( tenantIdColumn );
 		final SimpleSelect select = new SimpleSelect( persister.getFactory() )
 				.setTableName( tableName )
@@ -89,7 +105,9 @@ public class ReactiveTenantIdLoader {
 				break;
 			}
 		}
-		select.addRestriction( tenantIdColumn.getSelectionExpression() );
+		if ( restrictTenant ) {
+			select.addRestriction( tenantIdColumn.getSelectionExpression() );
+		}
 		// Select only the current row when history shares the entity's physical table
 		if ( persister.getTemporalMapping() != null
 				&& persister.getFactory().getSessionFactoryOptions().getTemporalTableStrategy() == TemporalTableStrategy.SINGLE_TABLE ) {
