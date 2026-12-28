@@ -95,7 +95,7 @@ public class DefaultSqlClientPoolConfiguration implements SqlClientPoolConfigura
 	public SqlConnectOptions connectOptions(URI uri) {
 		final String scheme = uri.getScheme();
 		if ( !isSchemeSupported( scheme ) ) {
-			throw LOG.couldNotDetermineDialectFromConnectionURI( uri.toString() );
+			throw LOG.couldNotDetermineDialectFromConnectionURI( ConnectionUrls.redact( uri.toString() ) );
 		}
 
 		final String path = scheme.equals( "oracle" )

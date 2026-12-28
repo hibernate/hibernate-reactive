@@ -217,7 +217,7 @@ public class DefaultSqlClientPool extends SqlClientPool
 		// Same precedence used by Hibernate ORM when normalizing the connection settings
 		String url = ConfigurationHelper.getString( Settings.URL, configurationValues,
 				() -> ConfigurationHelper.getString( Settings.JAKARTA_JDBC_URL, Settings.JPA_JDBC_URL, configurationValues ) );
-		BOOT_INFO_LOGGER.sqlClientUrl( url);
+		BOOT_INFO_LOGGER.sqlClientUrl( ConnectionUrls.redact( url ) );
 		return parse( url );
 	}
 
@@ -280,10 +280,14 @@ public class DefaultSqlClientPool extends SqlClientPool
 			throw LOG.blankConnectionString( Settings.JAKARTA_JDBC_URL );
 		}
 
-		if ( url.startsWith( "jdbc:" ) ) {
-			return URI.create( url.substring( 5 ) );
+		try {
+			return url.startsWith( "jdbc:" )
+					? URI.create( url.substring( 5 ) )
+					: URI.create( url );
 		}
-
-		return URI.create( url );
+		catch (IllegalArgumentException e) {
+			// The message and the cause of the original exception contain the URL, and so the password
+			throw new IllegalArgumentException( "Invalid connection URL: " + ConnectionUrls.redact( url ) );
+		}
 	}
 }
