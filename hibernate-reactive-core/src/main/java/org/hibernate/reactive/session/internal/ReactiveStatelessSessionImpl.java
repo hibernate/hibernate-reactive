@@ -740,8 +740,11 @@ public class ReactiveStatelessSessionImpl extends StatelessSessionImpl implement
 	public CompletionStage<Void> reactiveUpsert(Object entity) {
 		checkOpen();
 		final ReactiveEntityPersister persister = getEntityPersister( null, entity );
+		TenantIdHelper.initializeIdentifierTenant( entity, persister, this );
 		final Object id = idToUpsert( entity, persister );
+		TenantIdHelper.validateIdentifierTenant( id, persister, this );
 		final Object[] state = persister.getValues( entity );
+		TenantIdHelper.initializeTenantId( entity, state, persister, this );
 		return changesOtherTables( persister )
 				// A missing row is not an error: the upsert inserts it
 				? checkStoredTenantOwnership( id, persister, this, ALLOW )
