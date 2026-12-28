@@ -40,6 +40,7 @@ import org.hibernate.sql.model.MutationOperationGroup;
 import org.hibernate.sql.spi.mutation.MutationOperation;
 import org.hibernate.sql.spi.mutation.ValuesAnalysis;
 
+import static org.hibernate.engine.internal.TenantIdHelper.MissingRowPolicy.THROW;
 import static org.hibernate.engine.jdbc.mutation.internal.ModelMutationHelper.identifiedResultsCheck;
 import static org.hibernate.generator.EventType.UPDATE;
 import static org.hibernate.internal.util.collections.ArrayHelper.EMPTY_INT_ARRAY;
@@ -520,7 +521,7 @@ public class ReactiveUpdateCoordinatorStandard extends UpdateCoordinatorStandard
 		// The pending batch could contain changes to the row we have to check
 		return updatesOtherTable
 				? ( (ReactiveConnectionSupplier) session ).getReactiveConnection().executeBatch()
-						.thenCompose( v -> ReactiveTenantIdHelper.checkStoredTenantOwnership( id, persister, session ) )
+						.thenCompose( v -> ReactiveTenantIdHelper.checkStoredTenantOwnership( id, persister, session, THROW ) )
 				: voidFuture();
 	}
 
