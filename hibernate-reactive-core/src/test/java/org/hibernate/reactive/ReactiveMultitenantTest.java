@@ -155,6 +155,27 @@ public class ReactiveMultitenantTest extends BaseReactiveTest {
 		);
 	}
 
+	/**
+	 * A stateless session opened for an explicit tenant must not be visible to the code that
+	 * asks for the session of the current tenant, in the same Vert.x context.
+	 */
+	@Test
+	public void testStatelessSessionForTenantIsNotShared(VertxTestContext context) {
+		TENANT_RESOLVER.setTenantIdentifier( DEFAULT );
+		test( context, getSessionFactory()
+				.withStatelessSession( TENANT_1.name(), tenantSession -> {
+					assertThat( getSessionFactory().getCurrentStatelessSession() ).isNotSameAs( tenantSession );
+					return getSessionFactory().withStatelessSession( currentSession -> {
+						assertThat( currentSession ).isNotSameAs( tenantSession );
+						return currentSession
+								.createNativeQuery( "select current_database()" )
+								.getSingleResult()
+								.thenAccept( result -> assertThat( result ).isEqualTo( DEFAULT.getDbName() ) );
+					} );
+				} )
+		);
+	}
+
 	@Entity(name = "GuineaPig")
 	@Table(name = "Pig")
 	public static class GuineaPig {
