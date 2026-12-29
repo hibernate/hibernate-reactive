@@ -91,7 +91,7 @@ public class DefaultSqlClientPoolConfiguration implements SqlClientPoolConfigura
 	public SqlConnectOptions connectOptions(URI uri) {
 		final String scheme = uri.getScheme();
 		if ( !isSchemeSupported( scheme ) ) {
-			throw LOG.couldNotDetermineDialectFromConnectionURI( uri.toString() );
+			throw LOG.couldNotDetermineDialectFromConnectionURI( ConnectionUrls.redact( uri.toString() ) );
 		}
 
 		final String path = scheme.equals( "oracle" )
@@ -293,6 +293,8 @@ public class DefaultSqlClientPoolConfiguration implements SqlClientPoolConfigura
 		String remainder = s.substring( s.indexOf( "://" ) + 3 );
 		char endOfHostPortChar = ';';
 		String hostPortString = remainder.substring( 0, remainder.indexOf( endOfHostPortChar ) );
+		// The user info can contain the password
+		hostPortString = hostPortString.substring( hostPortString.lastIndexOf( '@' ) + 1 );
 		int endOfHost = hostPortString.indexOf( ':' );
 		if ( endOfHost == -1 ) {
 			return hostPortString;
@@ -305,6 +307,8 @@ public class DefaultSqlClientPoolConfiguration implements SqlClientPoolConfigura
 		String remainder = s.substring( s.indexOf( "://" ) + 3 );
 		char endOfHostPortChar = ';';
 		String hostPortString = remainder.substring( 0, remainder.indexOf( endOfHostPortChar ) );
+		// The user info can contain the password
+		hostPortString = hostPortString.substring( hostPortString.lastIndexOf( '@' ) + 1 );
 		int startOfPort = hostPortString.indexOf( ':' );
 		if ( startOfPort == -1 ) {
 			return -1;
@@ -317,6 +321,8 @@ public class DefaultSqlClientPoolConfiguration implements SqlClientPoolConfigura
 		String remainder = s.substring( s.indexOf( "://" ) + 3 );
 		char endOfHostPortChar = '/';
 		String hostPortString = remainder.substring( 0, remainder.indexOf( endOfHostPortChar ) );
+		// The user info can contain the password
+		hostPortString = hostPortString.substring( hostPortString.lastIndexOf( '@' ) + 1 );
 		int endOfHost = hostPortString.indexOf( ':' );
 		if ( endOfHost == -1 ) {
 			return hostPortString;
@@ -329,6 +335,8 @@ public class DefaultSqlClientPoolConfiguration implements SqlClientPoolConfigura
 		String remainder = s.substring( s.indexOf( "://" ) + 3 );
 		char endOfHostPortChar = '/';
 		String hostPortString = remainder.substring( 0, remainder.indexOf( endOfHostPortChar ) );
+		// The user info can contain the password
+		hostPortString = hostPortString.substring( hostPortString.lastIndexOf( '@' ) + 1 );
 		int startOfPort = hostPortString.indexOf( ':' );
 		if ( startOfPort == -1 ) {
 			return -1;
@@ -357,6 +365,9 @@ public class DefaultSqlClientPoolConfiguration implements SqlClientPoolConfigura
 		}
 		else if ( "sqlserver".equals( scheme ) ) {
 			port = sqlServerPort( uri );
+		}
+		else if ( uri.getHost() != null ) {
+			port = uri.getPort();
 		}
 		else {
 			port = extractPort( uri );
