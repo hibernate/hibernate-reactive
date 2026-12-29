@@ -74,9 +74,10 @@ public class OracleSqlReactiveInformationExtractorImpl extends AbstractReactiveI
 			ExtractionContext.ResultSetProcessor<T> processor
 	) throws SQLException {
 
-		String fkNameSubquery = "(select constraint_name from user_constraints where r_owner = '" + schema + "' and table_name = '" + table + "')";
+		// The schema and the table are bound as parameters, in the order they appear in the query
+		String fkNameSubquery = "(select constraint_name from user_constraints where r_owner = :1 and table_name = :2)";
 		String constraintSubquery =
-				"(SELECT R_CONSTRAINT_NAME FROM USER_CONSTRAINTS WHERE OWNER = '" + schema + "' and table_name = '" + table + "' and CONSTRAINT_TYPE = 'R')";
+				"(SELECT R_CONSTRAINT_NAME FROM USER_CONSTRAINTS WHERE OWNER = :3 and table_name = :4 and CONSTRAINT_TYPE = 'R')";
 
 		final StringBuilder sb = new StringBuilder()
 				.append( "select " ).append( fkNameSubquery ).append( " as " ).append( getResultSetForeignKeyLabel() )
@@ -90,7 +91,7 @@ public class OracleSqlReactiveInformationExtractorImpl extends AbstractReactiveI
 				.append( " where uc.constraint_name = " ).append( constraintSubquery )
 				.append( " order by uc.owner, ucc.table_name, ucc.position" );
 
-		return getExtractionContext().getQueryResults( sb.toString(), null, processor );
+		return getExtractionContext().getQueryResults( sb.toString(), new Object[] { schema, table, schema, table }, processor );
 	}
 
 	@Override
