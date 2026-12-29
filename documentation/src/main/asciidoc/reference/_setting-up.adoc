@@ -321,6 +321,7 @@ The observer is called on the event loop: `performingSql()` must not block.
 During bootstrap, Hibernate Reactive logs some useful information at `INFO` level,
 such as the version of Hibernate Reactive, the URL of the database, and the
 configuration of the connection pool.
+The password in the URL, if there is one, is replaced with `***`.
 
 These messages are logged using the dedicated category `org.hibernate.reactive.info`
 (the equivalent of the category `org.hibernate.orm.info` used by Hibernate ORM).
