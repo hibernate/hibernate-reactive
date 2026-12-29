@@ -77,12 +77,17 @@ public class StageSessionFactoryImpl implements Stage.SessionFactory, Implemento
 
 	@Override
 	public Stage.Session createSession() {
-		return createSession( getTenantIdentifier( options() ) );
+		// Like openSession(): the options keep the tenant identifier of the resolver as it is
+		final StatefulOptions options = options();
+		return createSession( options, getTenantIdentifier( options ) );
 	}
 
 	@Override
 	public Stage.Session createSession(String tenantId) {
-		final StatefulOptions options = options();
+		return createSession( options( tenantId ), tenantId );
+	}
+
+	private Stage.Session createSession(StatefulOptions options, String tenantId) {
 		ReactiveConnectionPool pool = delegate.getServiceRegistry().getService( ReactiveConnectionPool.class );
 		ReactiveSessionImpl sessionImpl = new ReactiveSessionImpl( delegate, options, pool.getProxyConnection( tenantId ) );
 		return new StageSessionImpl( sessionImpl );
@@ -90,12 +95,16 @@ public class StageSessionFactoryImpl implements Stage.SessionFactory, Implemento
 
 	@Override
 	public Stage.StatelessSession createStatelessSession() {
-		return createStatelessSession( getTenantIdentifier( statelessOptions() ) );
+		final StatelessOptions options = statelessOptions();
+		return createStatelessSession( options, getTenantIdentifier( options ) );
 	}
 
 	@Override
 	public Stage.StatelessSession createStatelessSession(String tenantId) {
-		final StatelessOptions options = statelessOptions();
+		return createStatelessSession( statelessOptions( tenantId ), tenantId );
+	}
+
+	private Stage.StatelessSession createStatelessSession(StatelessOptions options, String tenantId) {
 		ReactiveConnectionPool pool = delegate.getServiceRegistry().getService( ReactiveConnectionPool.class );
 		ReactiveStatelessSession sessionImpl = new ReactiveStatelessSessionImpl( delegate, options, pool.getProxyConnection( tenantId ) );
 		return new StageStatelessSessionImpl( sessionImpl );
