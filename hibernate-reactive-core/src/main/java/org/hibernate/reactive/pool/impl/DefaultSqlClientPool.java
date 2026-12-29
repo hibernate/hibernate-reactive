@@ -6,6 +6,7 @@ package org.hibernate.reactive.pool.impl;
 
 import java.lang.invoke.MethodHandles;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -213,7 +214,7 @@ public class DefaultSqlClientPool extends SqlClientPool
 	 */
 	protected URI jdbcUrl(Map<?,?> configurationValues) {
 		String url = ConfigurationHelper.getString( Settings.URL, configurationValues );
-		LOG.sqlClientUrl( url);
+		LOG.sqlClientUrl( ConnectionUrls.redact( url ) );
 		return parse( url );
 	}
 
@@ -276,10 +277,18 @@ public class DefaultSqlClientPool extends SqlClientPool
 			throw LOG.blankConnectionString( Settings.URL );
 		}
 
-		if ( url.startsWith( "jdbc:" ) ) {
-			return URI.create( url.substring( 5 ) );
+		try {
+			return url.startsWith( "jdbc:" )
+					? URI.create( url.substring( 5 ) )
+					: URI.create( url );
 		}
-
-		return URI.create( url );
+		catch (IllegalArgumentException e) {
+			// The message and the cause of the original exception contain the URL, and so the password:
+			// keep only the reason and the position of the error
+			final String reason = e.getCause() instanceof URISyntaxException syntaxException
+					? " (" + syntaxException.getReason() + " at index " + syntaxException.getIndex() + ")"
+					: "";
+			throw new IllegalArgumentException( "Invalid connection URL: " + ConnectionUrls.redact( url ) + reason );
+		}
 	}
 }
