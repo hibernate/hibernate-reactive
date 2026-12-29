@@ -91,12 +91,17 @@ public class MutinySessionFactoryImpl implements Mutiny.SessionFactory, Implemen
 
 	@Override
 	public Mutiny.Session createSession() {
-		return createSession( getTenantIdentifier( options() ) );
+		// Like openSession(): the options keep the tenant identifier of the resolver as it is
+		final SessionCreationOptions options = options();
+		return createSession( options, getTenantIdentifier( options ) );
 	}
 
 	@Override
 	public Mutiny.Session createSession(String tenantId) {
-		final SessionCreationOptions options = options();
+		return createSession( options( tenantId ), tenantId );
+	}
+
+	private Mutiny.Session createSession(SessionCreationOptions options, String tenantId) {
 		ReactiveConnectionPool pool = delegate.getServiceRegistry().getService( ReactiveConnectionPool.class );
 		ReactiveSession sessionImpl = new ReactiveSessionImpl( delegate, options, pool.getProxyConnection( tenantId ) );
 		return new MutinySessionImpl( sessionImpl, this );
@@ -104,12 +109,16 @@ public class MutinySessionFactoryImpl implements Mutiny.SessionFactory, Implemen
 
 	@Override
 	public Mutiny.StatelessSession createStatelessSession() {
-		return createStatelessSession( getTenantIdentifier( options() ) );
+		final SessionCreationOptions options = options();
+		return createStatelessSession( options, getTenantIdentifier( options ) );
 	}
 
 	@Override
 	public Mutiny.StatelessSession createStatelessSession(String tenantId) {
-		final SessionCreationOptions options = options();
+		return createStatelessSession( options( tenantId ), tenantId );
+	}
+
+	private Mutiny.StatelessSession createStatelessSession(SessionCreationOptions options, String tenantId) {
 		ReactiveConnectionPool pool = delegate.getServiceRegistry().getService( ReactiveConnectionPool.class );
 		ReactiveStatelessSession sessionImpl = new ReactiveStatelessSessionImpl( delegate, options, pool.getProxyConnection( tenantId ) );
 		return new MutinyStatelessSessionImpl( sessionImpl, this );
