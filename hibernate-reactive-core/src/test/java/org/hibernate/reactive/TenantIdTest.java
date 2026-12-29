@@ -326,6 +326,45 @@ public class TenantIdTest extends BaseReactiveTest {
 		);
 	}
 
+	/**
+	 * Unlike {@link #testChangeTenantId}, the session is created with {@code createSession(String)}:
+	 * the explicit tenant must be the tenant of the session, not only the one of the connection.
+	 */
+	@Test
+	public void testCreateSessionWithTenant(VertxTestContext context) {
+		final Client client = new Client( "Gavin" );
+		currentTenant = MINE;
+		final Stage.Session session = getSessionFactory().createSession( YOURS );
+		test( context, session
+				.withTransaction( t -> session.persist( client ) )
+				.handle( (v, e) -> e )
+				.thenCompose( e -> session.close().thenApply( v -> e ) )
+				.thenAccept( e -> {
+					assertThat( e ).isNull();
+					assertThat( client.tenantId ).isEqualTo( YOURS );
+				} )
+		);
+	}
+
+	/**
+	 * Same as {@link #testCreateSessionWithTenant}, for a stateless session.
+	 */
+	@Test
+	public void testCreateStatelessSessionWithTenant(VertxTestContext context) {
+		final Client client = new Client( "Gavin" );
+		currentTenant = MINE;
+		final Stage.StatelessSession session = getSessionFactory().createStatelessSession( YOURS );
+		test( context, session
+				.withTransaction( t -> session.insert( client ) )
+				.handle( (v, e) -> e )
+				.thenCompose( e -> session.close().thenApply( v -> e ) )
+				.thenAccept( e -> {
+					assertThat( e ).isNull();
+					assertThat( client.tenantId ).isEqualTo( YOURS );
+				} )
+		);
+	}
+
 	@Test
 	public void testMutationQuery(VertxTestContext context) {
 		final Note mine = new Note();

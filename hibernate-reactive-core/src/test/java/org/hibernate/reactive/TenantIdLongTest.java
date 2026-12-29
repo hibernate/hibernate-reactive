@@ -1,0 +1,122 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ * Copyright Red Hat Inc. and Hibernate Authors
+ */
+package org.hibernate.reactive;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+
+import org.hibernate.annotations.TenantId;
+import org.hibernate.cfg.Configuration;
+import org.hibernate.context.spi.CurrentTenantIdentifierResolver;
+import org.hibernate.reactive.stage.Stage;
+
+import org.junit.jupiter.api.Test;
+
+import io.vertx.junit5.Timeout;
+import io.vertx.junit5.VertxTestContext;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+import static java.util.concurrent.TimeUnit.MINUTES;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hibernate.cfg.MultiTenancySettings.MULTI_TENANT_IDENTIFIER_RESOLVER;
+import static org.hibernate.cfg.MultiTenancySettings.MULTI_TENANT_RLS_ENABLED;
+
+/**
+ * Like {@link TenantIdTest}, but the tenant identifier is a {@link Long}:
+ * the sessions created without an explicit tenant use the tenant of the resolver as it is.
+ */
+@Timeout(value = 10, timeUnit = MINUTES)
+public class TenantIdLongTest extends BaseReactiveTest {
+
+	private static final Long TENANT = 1L;
+
+	@Override
+	protected Collection<Class<?>> annotatedEntities() {
+		return List.of( LongTenantClient.class );
+	}
+
+	@Override
+	protected void setProperties(Configuration configuration) {
+		super.setProperties( configuration );
+		configuration.getProperties().put( MULTI_TENANT_IDENTIFIER_RESOLVER, new LongTenantResolver() );
+		configuration.setProperty( MULTI_TENANT_RLS_ENABLED, false );
+	}
+
+	@Test
+	public void testCreateSession(VertxTestContext context) {
+		final LongTenantClient client = new LongTenantClient( "Gavin" );
+		final Stage.Session session = getSessionFactory().createSession();
+		test( context, session
+				.withTransaction( t -> session.persist( client ) )
+				.handle( (v, e) -> e )
+				.thenCompose( e -> session.close().thenApply( v -> e ) )
+				.thenAccept( e -> {
+					assertThat( e ).isNull();
+					assertThat( client.tenantId ).isEqualTo( TENANT );
+				} )
+		);
+	}
+
+	@Test
+	public void testCreateStatelessSession(VertxTestContext context) {
+		final LongTenantClient client = new LongTenantClient( "Gavin" );
+		final Stage.StatelessSession session = getSessionFactory().createStatelessSession();
+		test( context, session
+				.withTransaction( t -> session.insert( client ) )
+				.handle( (v, e) -> e )
+				.thenCompose( e -> session.close().thenApply( v -> e ) )
+				.thenAccept( e -> {
+					assertThat( e ).isNull();
+					assertThat( client.tenantId ).isEqualTo( TENANT );
+				} )
+		);
+	}
+
+	public static class LongTenantResolver implements CurrentTenantIdentifierResolver<Long> {
+		@Override
+		public Long resolveCurrentTenantIdentifier() {
+			return TENANT;
+		}
+
+		@Override
+		public boolean validateExistingCurrentSessions() {
+			return false;
+		}
+	}
+
+	@Entity(name = "LongTenantClient")
+	@Table(name = "LongTenantClient")
+	public static class LongTenantClient {
+		@Id
+		@GeneratedValue
+		Long id;
+
+		@TenantId
+		Long tenantId;
+
+		String name;
+
+		public LongTenantClient() {
+		}
+
+		public LongTenantClient(String name) {
+			this.name = name;
+		}
+
+		@Override
+		public boolean equals(Object o) {
+			return o instanceof LongTenantClient other && Objects.equals( name, other.name );
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hashCode( name );
+		}
+	}
+}
