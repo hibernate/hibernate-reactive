@@ -539,8 +539,8 @@ configuration based on Hibernate's `ServiceRegistry` architecture, by using a
 Persistence operations are exposed via a reactive `Session` object. It's very
 important to understand that most operations of this interface are non-blocking,
 and execution of SQL against the database is never performed synchronously.
-Persistence operations that belong to a single unit of work must be chained by
-composition within a single reactive stream.
+Persistence operations that belong to a single unit of work should be performed
+within a single reactive stream.
 
 Also remember that a Hibernate session is a lightweight object that should be
 created, used, and then discarded within a single logical unit of work.
@@ -651,10 +651,74 @@ if&mdash;and _only_ if&mdash;you use a transaction, as described below in
 session explicitly, your persistence operations might never be sent to the
 database!
 
-An _extremely_ common mistake when using reactive streams is to forget to
-chain the return value of a "void-like" method. For example, in the following
-code, the `flush()` operation is never executed, because `invoke()` doesn't
-chain its return value to the tip of the stream.
+Hibernate Reactive automatically enqueues session operations so that each
+one completes before the next begins. This means that with the `Stage` API,
+"fire-and-forget" code is safe&mdash;you can call a session method without
+chaining the returned `CompletionStage`, and the operation will still be
+executed in the correct order:
+
+[source,java]
+----
+session.find(Book.class, id)
+       .thenAccept( book -> session.remove(book) )   //OK with Stage API
+       .thenCompose( v -> session.flush() )
+----
+
+The commit or rollback of the transaction and the close of the session wait
+for the operations you didn't chain too, so `withTransaction()` and
+`withSession()` don't end before them. A few things to keep in mind, though:
+
+- Only the methods returning a `CompletionStage` are queued. The synchronous
+  methods act immediately, so call them from the stream, after the operations
+  they depend on. `clear()` and `detach()` throw an `IllegalStateException`
+  when an operation is still running, instead of clearing the session in the
+  middle of it.
+- If an operation you didn't chain fails, the following operations still
+  run: the session can't know whether you handled the failure. The exception
+  is only reported in the `CompletionStage` you discarded, but the transaction
+  is still marked for rollback, as explained in <<transactions>>.
+- An operation that never completes blocks the whole session, including the
+  commit and the close, and its connection is never returned to the pool.
+
+For example, this loop persists all the books one after the other, and
+reports a failure only at the end, when every `persist()` has run:
+
+[source,java]
+----
+List<CompletableFuture<Void>> persisted = new ArrayList<>();
+for ( Book book : books ) {
+    persisted.add( session.persist(book).toCompletableFuture() );
+}
+return CompletableFuture.allOf( persisted.toArray( CompletableFuture[]::new ) );
+----
+
+To stop at the first failure instead, chain the operations: `thenCompose()`
+doesn't call the next `persist()` when the previous one failed, just like an
+exception interrupts the loop in Hibernate ORM.
+
+[source,java]
+----
+CompletionStage<Void> persisted = CompletableFuture.completedFuture( null );
+for ( Book book : books ) {
+    persisted = persisted.thenCompose( v -> session.persist(book) );
+}
+return persisted;
+----
+
+The Mutiny equivalent is a `Multi` that persists the books one at a time:
+
+[source,java]
+----
+Multi.createFrom().iterable( books )
+     .onItem().transformToUniAndConcatenate( session::persist )
+     .collect().last()
+----
+
+However, this is _not_ the case with the Mutiny API!
+Since Mutiny ``Uni``s are lazy, an operation that isn't subscribed to will
+never execute at all. For example, in the following code the `flush()`
+operation is never executed, because `invoke()` doesn't chain its return
+value to the tip of the stream:
 
 [source,java]
 ----
@@ -663,12 +727,8 @@ session.find(Book.class, id)
        .invoke( () -> session.flush() )   //OOPS, WRONG!!
 ----
 
-So remember:
-
-- You must use `thenCompose()`, not `thenAccept()`, when calling "void-like"
-  methods that return `CompletionStage`.
-- In Mutiny, you must use `call()`, not `invoke()`, when calling "void-like"
-  methods that return `Uni`.
+So remember: in Mutiny, you must use `call()`, not `invoke()`, when calling
+"void-like" methods that return `Uni`.
 
 The same problem occurs in the following code, but this time it's `remove()`
 that never gets called:
@@ -682,9 +742,8 @@ session.find(Book.class, id)
        } )
 ----
 
-If you already have some experience with reactive programming, there's nothing
-new to learn here. But if you _are_ new to reactive programming, just be aware
-that you're going to make this mistake, in some form, _at least_ once!
+If you're new to Mutiny, just be aware that you're going to make this
+mistake, in some form, _at least_ once!
 
 == Queries
 
@@ -829,6 +888,7 @@ have very specific requirements. It's almost always more efficient to fetch
 all the fields of an entity at once. Field-level lazy fetching is every bit
 as vulnerable to N+1 selects as lazy association fetching.
 
+[[transactions]]
 == Transactions
 
 The `withTransaction()` method performs work within the scope of a database

@@ -8,7 +8,6 @@ Hibernate Reactive 5.0 targets **Hibernate ORM 8.0** and **Vert.x 5.1**.
 Hibernate Reactive 5.1 targets **Hibernate ORM 8.0** and **Vert.x 5.2**.
 
 Everything in this guide applies to both 5.0 and 5.1, unless noted otherwise.
-There are no other breaking changes between 5.0 and 5.1.
 
 Hibernate Reactive follows the changes of Hibernate ORM 8.0, which implements Jakarta Persistence 4.0:
 see also the https://docs.hibernate.org/orm/8.0/migration-guide/[Hibernate ORM 8.0 migration guide].
@@ -216,6 +215,48 @@ With `hibernate.jpa.compliance.transaction=true`, `withTransaction()` fails with
 
 As in Jakarta Persistence, `NoResultException`, `NonUniqueResultException`, `LockTimeoutException`
 and `QueryTimeoutException` don't mark the transaction for rollback.
+
+[[session-operation-queue]]
+== The operations of a session run one after the other
+
+The operations of a session that return a `CompletionStage` or a `Uni` now run one after the other,
+in the order of the calls, even when the application doesn't wait for one to finish before calling the
+next one, for example `session.persist(a); session.persist(b);` with the Stage API, or `Uni.combine()`
+with Mutiny. Before, such calls overlapped on the same session and failed in unpredictable ways.
+The commit or rollback of `withTransaction()` and the close of the session wait for them too.
+
+Two consequences:
+
+- The checks that an operation performs before running now happen when it runs, so some exceptions
+  that were thrown by the method are reported in the returned `CompletionStage` or `Uni` instead:
+  for example the `TransactionRequiredException` of `flush()` outside a transaction, or the
+  `IllegalArgumentException` of `get()` for a class that isn't an entity. Code that catches them
+  with a `try` block around the call must handle the failed stage instead. Using a closed session
+  still throws an `IllegalStateException` directly.
+- An operation that never completes blocks the following operations of its session, including
+  the commit and the close.
+
+The synchronous methods aren't queued and act immediately. `clear()` and `detach()` throw an
+`IllegalStateException` (`HR000094`) when an operation is still running: call them after it.
+
+This change applies to Hibernate Reactive 5.1 only.
+
+[[stateless-thread-check]]
+== `StatelessSession` checks the thread it's used from
+
+Like `Session`, `StatelessSession` now checks that each operation is called from the thread that
+opened it, the Vert.x event loop of its connection, and fails otherwise with:
+
+----
+HR000069: Detected use of the reactive Session from a different Thread than the one which was used to open the reactive Session - this suggests an invalid integration; original thread [...]
+----
+
+Before, a stateless session used from another thread ran the operation anyway, with no guarantee
+on the result. This happens, for example, when an operation is called from a `CompletableFuture`
+completed by another thread, or after `emitOn()` or `runSubscriptionOn()` in Mutiny.
+Call the operations from the thread of the session instead, like you already have to for `Session`.
+
+This change applies to Hibernate Reactive 5.1 only.
 
 [[persist-transient]]
 == `persist()` and `merge()` check references to transient entities

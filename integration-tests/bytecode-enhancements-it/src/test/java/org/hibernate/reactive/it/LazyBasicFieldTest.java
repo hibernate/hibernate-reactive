@@ -83,6 +83,54 @@ public class LazyBasicFieldTest extends BaseReactiveIT {
 	}
 
 	@Test
+	public void testFetchBasicFieldsWithCombineAll(VertxTestContext context) {
+		// Like testFetchBasicField, but the two fetches start without waiting for each other
+		final Crew emily = new Crew();
+		emily.setId( 21L );
+		emily.setName( "Emily Jackson" );
+		emily.setRole( "Passenger" );
+		emily.setFate( "Unknown" );
+
+		test( context, getMutinySessionFactory()
+				.withTransaction( session -> session.persist( emily ) )
+				.chain( () -> getMutinySessionFactory()
+						.withSession( session -> session
+								.find( Crew.class, emily.getId() )
+								.chain( crew -> Uni.combine().all()
+										.unis( session.fetch( crew, Crew_.role ), session.fetch( crew, Crew_.fate ) )
+										.asTuple() )
+								.invoke( tuple -> {
+									assertThat( tuple.getItem1() ).isEqualTo( emily.getRole() );
+									assertThat( tuple.getItem2() ).isEqualTo( emily.getFate() );
+								} ) ) )
+		);
+	}
+
+	@Test
+	public void testFetchBasicFieldsWithoutChainingWithStage(VertxTestContext context) {
+		final Crew emily = new Crew();
+		emily.setId( 22L );
+		emily.setName( "Emily Jackson" );
+		emily.setRole( "Passenger" );
+		emily.setFate( "Unknown" );
+
+		test( context, getSessionFactory()
+				.withTransaction( session -> session.persist( emily ) )
+				.thenCompose( v -> getSessionFactory()
+						.withSession( session -> session
+								.find( Crew.class, emily.getId() )
+								.thenCompose( crew -> {
+									session.fetch( crew, Crew_.role );
+									return session.fetch( crew, Crew_.fate )
+											.thenAccept( fate -> {
+												assertThat( crew.getRole() ).isEqualTo( emily.getRole() );
+												assertThat( fate ).isEqualTo( emily.getFate() );
+											} );
+								} ) ) )
+		);
+	}
+
+	@Test
 	public void testFetchBasicFieldAlsoInitializesIt(VertxTestContext context) {
 		final Crew emily = new Crew();
 		emily.setId( 21L );
